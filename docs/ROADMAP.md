@@ -22,7 +22,7 @@ ticking once a second.
 ### M0.1 Submodules and repo skeleton
 - [x] `git submodule add https://github.com/minervarr/Vk_Canvas_Lb_LAW.git framework/vk_canvas`, then check out `0e2f09d`
 - [x] `git submodule add https://github.com/minervarr/audio_engine.git framework/audio_engine`, then check out `9bf388d`. It is added now, so M1 needs no repo surgery.
-- [x] `git submodule add https://github.com/minervarr/fonts assets/fonts`, then check out `0bb1f80` (the commit Matrix_Player uses)
+- [x] `git submodule add https://github.com/minervarr/assets-fonts assets/fonts`, then check out `0bb1f80` (the commit Matrix_Player uses)
 - [x] `git submodule update --init --recursive`. This pulls `vulkan_font_engine` (FreeType), `libusb` and `flac`.
 - [x] Check that `framework/vk_canvas/app_shell/host.hh` exists. app_shell lives **inside** vk_canvas.
 - [x] Create empty directories with a `.gitkeep` where a directory would otherwise be empty: `core/include/clock`, `core/src`, `tests`, `gui/src/screens`, `platform/android`
