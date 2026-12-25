@@ -1,0 +1,14 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\begin{document}
+\section*{simple-clock: repository structure}
+Every project has three repositories: source (code and license only), tests and documentation.
+\begin{itemize}
+\item \texttt{src-simple-clock}: main source (portable code and the default Linux build);
+\item \texttt{test-simple-clock}: tests, examples, prototypes and demonstration applications (not products);
+\item \texttt{doc-simple-clock}: documentation.
+\item \texttt{src-android-simple-clock}: platform repository, mounted as a git submodule of \texttt{src-simple-clock} at \texttt{android} (same path as before, so no build path changed).
+\end{itemize}
+To build a platform, initialise its submodule (\texttt{git submodule update --init <path>}) and build from that folder; a clone without submodules contains no code of other platforms.
+\end{document}
