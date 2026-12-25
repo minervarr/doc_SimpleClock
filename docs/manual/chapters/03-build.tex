@@ -1,0 +1,19 @@
+\chapter{Building, Testing and Changes}
+\section{Desktop Tests}
+The desktop build compiles only \texttt{core/} and its eight \texttt{assert}-based tests:
+\begin{verbatim}
+cmake -S . -B build/debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/debug
+ctest --test-dir build/debug --output-on-failure
+\end{verbatim}
+\section{Android Build}
+First run \texttt{git submodule update --init --recursive}. Then, from the \texttt{android} directory, run \texttt{sh gradlew assembleGenericDebug}. The generic flavour uses the package name \texttt{io.nava.simpleclock}; the Samsung flavour only differs in its package name. The Android CMake file sets \texttt{FONT\_ENGINE\_DIR} to \texttt{framework/vulkan\_font\_engine} and links \texttt{vk\_canvas\_engine} and \texttt{vk\_canvas\_text}.
+
+\section{Changes of 2026-12-19}
+\begin{itemize}
+  \item The font engine became a separate submodule, \texttt{framework/vulkan\_font\_engine} (commit c7e514a); \texttt{vk\_canvas} moved from 0e2f09da to 959e32f.
+  \item \texttt{vk\_canvas\_core} was replaced by \texttt{vk\_canvas\_engine} and \texttt{vk\_canvas\_text}. Canvas shaders now compile from \texttt{vk\_canvas/shaders\_src}; only \texttt{msdf\_*} and \texttt{glyph\_*} come from the font engine.
+  \item Text calls moved from \texttt{Canvas} to \texttt{textOf(canvas)}. The curve font and the font argument of the \texttt{Canvas} constructor were removed. \texttt{useMsdf} became \texttt{useTextAtlas}; \texttt{initMsdf} became \texttt{vce::uploadTextAtlas}; the host bake loop was deleted.
+  \item Frames are requested on demand: the host frame request is merged into the redraw flag, and a text bake schedules exactly one more frame.
+  \item The Arch package (\texttt{packaging/arch/PKGBUILD}) and this manual were added.
+\end{itemize}

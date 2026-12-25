@@ -1,0 +1,15 @@
+# Maintainer: nava
+pkgname=aup3flac
+pkgver=1.0
+pkgrel=1
+pkgdesc="Pick an Audacity project (.aup3) and save every track as its own FLAC"
+arch=('any')
+license=('custom')
+depends=('python' 'tk' 'ffmpeg')
+source=('aup3flac.py' 'aup3flac.desktop')
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+  install -Dm755 aup3flac.py "$pkgdir/usr/bin/aup3flac"
+  install -Dm644 aup3flac.desktop "$pkgdir/usr/share/applications/aup3flac.desktop"
+}

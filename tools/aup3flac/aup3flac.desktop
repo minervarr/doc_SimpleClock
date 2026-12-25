@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Audacity to FLAC
+Comment=Save every track of an Audacity project as its own FLAC file
+Exec=aup3flac %f
+Icon=audio-x-generic
+Terminal=false
+Categories=AudioVideo;Audio;
+MimeType=application/x-audacity-project;

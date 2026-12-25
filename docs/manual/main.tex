@@ -1,0 +1,29 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\DocumentMetadata{lang=en, pdfstandard=ua-2, tagging=on}
+\documentclass[mode=long,lang=en]{apa7x}
+\addbibresource{refs.bib}
+
+\title{simpleClock: Manual}
+\author{nava}
+\affiliation{minervarr}
+\documenttype{Technical Report}
+\submissionnote{Framework migration of 2026-12-19}
+\duedate{2026-12-19}
+
+\begin{document}
+\maketitle
+% Front matter, in this order: dedication, acknowledgments, abstract, contents and lists.
+\begin{abstract}
+simpleClock is an Android alarm clock: the user sets alarms and they ring. It is written in C++17 and drawn with a first-party Vulkan engine. This manual explains what the application is, how to install it from the Arch package with one command, how the code is organised, how to build and test it, and what changed when the application moved to the refactored framework on 2026-12-19.
+\end{abstract}
+\tableofcontents
+
+% One file per chapter, in chapters/. \include starts each chapter on a new page.
+\include{chapters/01-overview}
+\include{chapters/02-architecture}
+\include{chapters/03-build}
+
+% The reference list, built by biber from refs.bib. Keep it before the appendices.
+\printreferences
+
+\end{document}

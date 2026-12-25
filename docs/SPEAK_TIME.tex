@@ -1,0 +1,57 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{hyperref}
+\title{Speak the time (ADR-022, ADR-023)}
+\date{2026-12-15}
+\begin{document}
+\maketitle
+
+\section{What it does}
+Every quarter hour (:00, :15, :30, :45), inside a user-set window, the phone says the
+time in Spanish, with recorded clips. The time is always 24-hour and always in the
+phone's current time zone; nothing else is said (no date, no zone name). It speaks only
+while the screen is off, no alarm rings, and no call is active.
+
+\section{Sentence and clips (ADR-023)}
+One fixed template, with no special cases:
+\begin{center}
+``Son las'' + hour + ``horas'' + ``y'' + minute phrase + ``minutos''
+\end{center}
+Minute phrases: :00 is ``cero'', :15 ``quince'', :30 ``treinta'', :45 ``cuarenta y cinco''.
+14:45 plays \texttt{son\_las h14 horas y cuarenta y h05 minutos}. 01:15 is ``son las una horas y
+quince minutos'': grammar gives way to having no exceptions.
+
+There are 30 clips, as \texttt{.flac} (or \texttt{.mp3}): \texttt{son\_las},
+\texttt{h00}\ldots\texttt{h23} (the hour words cero, una, dos, \ldots, veintitr\'es),
+\texttt{horas}, \texttt{y}, \texttt{minutos}, \texttt{treinta}, \texttt{cuarenta}. The minute words
+reuse the hour clips: cero is \texttt{h00}, quince \texttt{h15}, cinco \texttt{h05}.
+
+The clips ship in the APK (\texttt{assets/voice/}); the app unpacks them into its private folder
+when it is opened. A file with the same name in
+\texttt{/storage/emulated/0/simpleClock/voice} overrides the bundled one. A clip that has no file plays about 400~ms of silence, so the sentence keeps its rhythm
+while the recording is incomplete; the main screen shows how many clips are missing.
+
+\section{Volume}
+Playback uses the alarm stream (\texttt{AlarmSink}, \texttt{USAGE\_ALARM}), so the media volume
+is irrelevant. The price: it shares the volume slider with alarms. The app never changes
+a system volume.
+
+\section{Window}
+From and To (inclusive), in 15-minute steps; From $>$ To crosses midnight; From $=$ To means
+all day. Default 07:00--22:00. The app cannot sense sleep, the window is the answer.
+
+\section{Scheduling and background limits}
+A second OS alarm (\texttt{setExactAndAllowWhileIdle}, no status-bar icon) sends the
+\texttt{SPEAK} broadcast to the existing \texttt{AlarmReceiver}. The receiver reports two OS
+facts (screen on, in a call) to C++ (\texttt{nativeSpeakSlot}), which re-arms the next slot
+first and then decides. While the mode is on, \texttt{AlarmService} stays up as a foreground
+service with a low-importance notification, to survive background limits. A button asks
+Android to exempt the app from battery optimisation. After a reboot, open the app once
+(no boot receiver, same limit as ADR-005).
+
+\section{Not verified}
+No device was attached while this was written. Unverified, to be tested on the SM-S918B:
+that a long-lived \texttt{mediaPlayback} service with no media is tolerated on API 36/37 and
+by Samsung's deep sleep; that Doze does not throttle the 15-minute alarms; that the
+notification replaces correctly when an alarm rings inside the keep-alive service.
+\end{document}

@@ -1,0 +1,12 @@
+\chapter{Overview and Installation}
+\section{What simpleClock Is}
+simpleClock is an alarm clock for Android phones. The user chooses a time and the days of the week, and the phone rings at that time. Ringing uses the built-in tone or a local FLAC or MP3 file chosen by the user. If the chosen sound cannot be played, the application falls back to the built-in tone, because a silent alarm is the one unacceptable failure. Scheduling relies on the operating system alarm service \parencite{androidalarm}. The application is distributed by sideloading only.
+
+\section{Installing from the Arch Package}
+The package \texttt{simpleclock} contains the application file (\texttt{simpleclock.apk}) and one helper program. To install the application on a phone:
+\begin{enumerate}
+  \item Install the package with the package manager (for example \texttt{pacman -U simpleclock-1.0.0-1-any.pkg.tar.zst}).
+  \item On the phone, turn on USB debugging and connect the phone by USB cable. Accept the question shown on the phone.
+  \item Run \texttt{simpleclock-install}. It checks that a phone is connected and installs the application, and it prints a plain message if it cannot find the phone.
+\end{enumerate}
+The package is built from the local source tree, including its submodules, with \texttt{SIMPLECLOCK\_SRC=<tree> makepkg -f} in the \texttt{packaging/arch} directory. Building it needs the Android SDK and NDK on the build machine, not on the machine that installs the package.

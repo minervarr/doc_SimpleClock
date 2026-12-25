@@ -1,0 +1,16 @@
+\chapter{Architecture}
+\section{Layers}
+The code is split so that most of it can be tested on a desktop in under a second.
+\begin{itemize}
+  \item \texttt{core/} is pure C++17 with no operating system, Vulkan or canvas header. It holds the alarm model, the next-fire computation, persistence, the tone generator, the file filter and the resampler.
+  \item \texttt{gui/src/} is the view (\texttt{ClockView}) with its screens: main, edit, ring, browser and speak. It reaches the system only through the application shell \texttt{Host} and small interfaces.
+  \item \texttt{platform/android/} is the only place where JNI, AAudio and \texttt{android/*.h} appear.
+  \item \texttt{framework/} holds the submodules \texttt{vk\_canvas} (which contains \texttt{app\_shell}), \texttt{vulkan\_font\_engine}, \texttt{audio\_engine} and \texttt{archive\_engine}.
+\end{itemize}
+There is one activity, \texttt{MainActivity}; the only other components are the alarm receiver and the ring service.
+
+\section{Text}
+Text uses the Sharp path of the framework: a \texttt{RasterFont} baked once per size, one quad per glyph per frame. The two faces (a text face and a monospaced face for the clock digits) are copied from the fonts submodule into the application assets at build time. The font engine is its own submodule and CMake finds it through \texttt{FONT\_ENGINE\_DIR}. Calls are made through \texttt{textOf(canvas)}. The application wraps its asset reader with \texttt{VfeAssets} because the font engine has its own asset interface. Sizes that were not pre-baked are baked by \texttt{draw()} itself and shown one frame later.
+
+\section{Frames on Demand}
+The application draws only when something asked for a frame: a touch, a resize or expose, the one-second tick while the app is in the foreground (the clock shows seconds), a cross-thread event from the ring thread, or one extra frame after a text bake. Between those events the event loop blocks without a timeout and uses no processor and no GPU time. The present mode is FIFO (vertical synchronisation), the framework default.
