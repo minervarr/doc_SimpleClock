@@ -1,14 +1,17 @@
 \documentclass{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\newcommand{\code}[1]{\texttt{#1}}
 \begin{document}
-\section*{simple-clock: repository structure}
-Every project has three repositories: source (code and license only), tests and documentation.
+\section*{SimpleClock: repository structure (2026-12-26)}
+Every project has three sibling repositories, plus a platform repository for the real application.
 \begin{itemize}
-\item \texttt{src_SimpleClock}: main source (portable code and the default Linux build);
-\item \texttt{test_SimpleClock}: tests, examples, prototypes and demonstration applications (not products);
-\item \texttt{doc_SimpleClock}: documentation.
-\item \texttt{src_android_SimpleClock}: platform repository, mounted as a git submodule of \texttt{src_SimpleClock} at \texttt{android} (same path as before, so no build path changed).
+\item \code{src\_SimpleClock}: essential code only: \code{clock\_core} (\code{include/}, \code{src/}), the shared GUI (\code{gui/src}), the fonts submodule \code{assets-fonts}, \code{LICENSE}, \code{ESSENCE.tex}. No \code{core/} wrapper, no Android, no engines.
+\item \code{src\_android\_SimpleClock}: the Android application. It CONTAINS \code{src\_SimpleClock} as a submodule (before, the nesting was inverted), together with the submodules \code{src\_AudioEngine} and \code{src\_ArchiveEngine}. It owns Gradle, Java, manifest, JNI glue (\code{platform/}), \code{src/main.cc}, voice clips and \code{manifest.json}.
+\item \code{test\_SimpleClock}: the 8 unit tests of \code{clock\_core} and the Arch packaging that builds the APK.
+\item \code{doc\_SimpleClock}: documentation.
 \end{itemize}
-To build a platform, initialise its submodule (\texttt{git submodule update --init <path>}) and build from that folder; a clone without submodules contains no code of other platforms.
+Old to new paths: \code{core/include,core/src} $\to$ \code{src\_SimpleClock/include,src}; \code{android/*} $\to$ root of \code{src\_android\_SimpleClock}; \code{framework/audio\_engine} $\to$ \code{src\_android\_SimpleClock/src\_AudioEngine}; \code{framework/archive\_engine} $\to$ \code{src\_android\_SimpleClock/src\_ArchiveEngine}; \code{assets/fonts} $\to$ \code{src\_SimpleClock/assets-fonts}; \code{manifest.json} $\to$ \code{src\_android\_SimpleClock/manifest.json}.
+
+Build the APK: clone \code{src\_android\_SimpleClock} with \code{git submodule update --init --recursive}, run \code{test\_AudioEngine/scripts/initialize\_files.py} with \code{AE\_SRC\_DIR=src\_AudioEngine}, keep \code{src\_VkCanvasLbLaw}, \code{src\_VulkanFontEngine}, \code{src\_VkCompute} as siblings, then Gradle from the repository root.
 \end{document}
