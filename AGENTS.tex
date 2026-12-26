@@ -1,0 +1,120 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{SPLIT LAYOUT (read first)}\label{split-layout-read-first}
+
+This project was split into three independent repositories, siblings in one folder. The body of this file
+below still uses the OLD paths of the monolith \texttt{simpleClock}; translate them with this table.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Old path (monolith) & New location \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{core/include}, \texttt{core/src}, \texttt{core/CMakeLists.txt}, \texttt{gui/}, \texttt{.gitignore} & \texttt{src\_SimpleClock/} (\texttt{include/}, \texttt{src/}, root \texttt{CMakeLists.txt} target \texttt{clock\_core}, \texttt{gui/}); see its \texttt{ESSENCE.tex} \\
+\texttt{android/} (Gradle, Java, manifest, \texttt{CMakeLists.txt}, \texttt{src/main.cc}), \texttt{platform/*.cc} (JNI glue), \texttt{manifest.json}, voice clips & root of \texttt{src\_android\_SimpleClock}, which CONTAINS \texttt{src\_SimpleClock} as a submodule \\
+\texttt{framework/audio\_engine}, \texttt{framework/archive\_engine} & submodules \texttt{src\_AudioEngine}, \texttt{src\_ArchiveEngine} of \texttt{src\_android\_SimpleClock} (current \texttt{main}, flattened: \texttt{include/}, \texttt{src/}) \\
+\texttt{assets/fonts} (submodule \texttt{minervarr/assets-fonts}) & \texttt{src\_SimpleClock/assets-fonts} (unchanged data submodule, folder named like its repo) \\
+shared libraries \texttt{../Vk\_Canvas\_Lb\_LAW}, \texttt{../vulkan\_font\_engine}, \texttt{../vk\_compute} & siblings \texttt{../src\_VkCanvasLbLaw}, \texttt{../src\_VulkanFontEngine}, \texttt{../src\_VkCompute} (CMake variables \texttt{VK\_CANVAS\_DIR}, \texttt{FONT\_ENGINE\_DIR}, \texttt{VKC\_DIR}, and Gradle property \texttt{VK\_CANVAS\_DIR}, still override). Pending: VkCanvasLbLaw refactor (its \texttt{core/} no longer exists), then bundle as submodules \\
+\texttt{tests/} (8 desktop unit tests) and the root \texttt{CMakeLists.txt} test block (Debug only) & \texttt{test\_SimpleClock/} (builds \texttt{clock\_core} from the root of \texttt{src\_SimpleClock} and registers the same 8 tests) \\
+\texttt{docs/} (ROADMAP, DECISIONS, ..., \texttt{SPEAK\_TIME.tex}, \texttt{manual/}), \texttt{README.md}, \texttt{CLAUDE.md}, \texttt{AGENTS.md} & \texttt{doc\_SimpleClock/} (same relative paths: \texttt{docs/...}) \\
+\texttt{tools/aup3flac/} (Audacity .aup3 to FLAC helper that produced the voice clips) & \texttt{doc\_SimpleClock/tools/aup3flac/} \\
+\end{longtable}
+}
+
+Desktop tests: \texttt{cmake\ -S\ test\_SimpleClock\ -B\ build\ -G\ Ninja\ \&\&\ cmake\ -\/-build\ build\ \&\&\ ctest\ -\/-test-dir\ build}.
+Android APK: \texttt{cd\ src\_android\_SimpleClock\ \&\&\ git\ submodule\ update\ -\/-init\ -\/-recursive}, then Gradle (from the repo root) as described below
+(not verified in the split: no SDK/NDK/device run). Signing keys are never in a repo: pass
+\texttt{SC\_STORE\_FILE}, \texttt{SC\_STORE\_PASSWORD}, \texttt{SC\_KEY\_ALIAS}, \texttt{SC\_KEY\_PASSWORD} as Gradle properties.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{AGENTS.md}\label{agentsmd}
+
+Read \texttt{CLAUDE.md}, which is the single source of agent guidance for this repo. Then read
+\texttt{docs/ROADMAP.md} (what to do) and \texttt{docs/DECISIONS.md} (what is already decided).
+
+Two rules:
+
+\begin{itemize}
+\tightlist
+\item
+  Always use \texttt{git\_wrapper} (\texttt{commit}, \texttt{push}, \texttt{save}) instead of plain \texttt{git} for commits and
+  pushes. The only exceptions are read-only inspection and submodule commands, which the
+  wrapper has no verb for.
+\item
+  Never ask the user a question. Decide, record the decision in \texttt{docs/DECISIONS.md}, and
+  continue. The hard stops listed in \texttt{CLAUDE.md} are the only exceptions.
+\end{itemize}
+
+\end{document}

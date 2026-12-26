@@ -1,0 +1,111 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{simpleClock}\label{simpleclock}
+
+An Android alarm clock: set an alarm, it rings, and that is all it does. It is native C++
+(Vulkan UI through \texttt{vk\_canvas}, OS access through \texttt{app\_shell}, sound through
+\texttt{audio\_engine}), it has a single \texttt{MainActivity}, and it touches Java only through JNI.
+
+\subsection{Milestones}\label{milestones}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+& Scope & Libraries & Status \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+M0 & Scaffold: builds, opens, shows a ticking clock & vk\_canvas, app\_shell & done (device check pending) \\
+M1 Basic & Alarms (time, repeat days, on/off), ring screen, snooze/dismiss, built-in tone & + audio\_engine & done (device checklist pending) \\
+M2 Complete & Choose a local music file (FLAC/MP3) as the alarm sound & + archive\_engine & done (device checklist pending) \\
+\end{longtable}
+}
+
+\subsection{Docs}\label{docs}
+
+\begin{itemize}
+\tightlist
+\item
+  \url{docs/ROADMAP.md}: task checklist per milestone
+\item
+  \url{docs/ARCHITECTURE.md}, \url{docs/DECISIONS.md}
+\item
+  \url{docs/BUILD.md}, \url{docs/TESTING.md}
+\item
+  \url{docs/FRAMEWORK.md}, \url{docs/ANDROID_ALARMS.md}, \url{docs/UI.md}
+\item
+  \url{docs/GOAL.md}: the prompt for an autonomous implementation run
+\item
+  \url{CLAUDE.md}: agent rules
+\end{itemize}
+
+\end{document}

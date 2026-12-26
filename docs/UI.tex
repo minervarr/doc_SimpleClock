@@ -1,0 +1,274 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{UI}\label{ui}
+
+Portrait only. Dark. 24-hour clock. Nothing animates while the user waits; screens switch
+instantly. All sizes come from \texttt{computeUiMetrics(shortSidePx,\ kMinReadableTextSizePx)}
+(\texttt{m} below). Rows are at least \texttt{max(48dp,\ 2.6\ ×\ m.text.body)} tall, so they are
+thumb-sized.
+
+\begin{itemize}
+\tightlist
+\item
+  Respect \texttt{host-\textgreater{}safeInsets()} (the cutout) at the top.
+\item
+  The system bars are hidden (immersive mode) by AndroidHost.
+\end{itemize}
+
+\subsection{Colours}\label{colours}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Role & RGBA \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+background & \texttt{\#0A0A0A} (or \texttt{\#000000}, see FRAMEWORK.md §Fonts note) \\
+panel / row & \texttt{\#161616} \\
+text & \texttt{\#EDEDED} \\
+dim text & \texttt{\#8A8A8A} \\
+accent (enabled toggle, primary button) & \texttt{\#4FC3F7} \\
+danger (Delete) & \texttt{\#EF5350} \\
+ring background & \texttt{\#101820} \\
+\end{longtable}
+}
+
+\subsection{Input model (AndroidHost)}\label{input-model-androidhost}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Tap:} \texttt{onLButtonDown(x,\ y)} arrives at contact. Resolve it with the rule below.
+\item
+  \textbf{Drag:} after a 24 px slop, \texttt{onMouseWheel(dx,\ dy,\ 0)} delivers 1:1 pixel deltas. It scrolls lists and spins the time wheels. \texttt{onDragEnd} arrives on release, and is where a wheel snaps to the nearest value.
+\item
+  \textbf{Back:} \texttt{onNavBack()}. Edit → Cancel, Browser → Up, then Cancel at the root. On the Ring screen it is ignored. On Main, let the OS default happen; do not quit.
+\end{itemize}
+
+\subsubsection{\texorpdfstring{Tap and drag rule (implemented once in \texttt{gui/src/widgets.\{hh,cc\}})}{Tap and drag rule (implemented once in gui/src/widgets.\{hh,cc\})}}\label{tap-and-drag-rule-implemented-once-in-guisrcwidgetshhcc}
+
+AndroidHost sends \texttt{onLButtonDown} at \textbf{contact}, before it knows whether the gesture is a
+tap or a drag, so a press cannot be acted on immediately when its target sits inside a
+scrollable area.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Every frame, the screen rebuilds \texttt{std::vector\textless{}Hit\textgreater{}\ hits\_}, where \texttt{struct\ Hit\ \{\ int\ id;\ Rect\ r;\ bool\ inScroll;\ \}}.
+\item
+  \texttt{onLButtonDown(x,\ y)}: \texttt{h\ =\ hitTest(x,\ y)}.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    If \texttt{h} is not \texttt{inScroll} (top-bar buttons, \texttt{+}, chips, steppers, Delete, Ring buttons), fire it \textbf{now}.
+  \item
+    Anything inside the alarm list or the browser list, list-row toggles included, is \texttt{inScroll}.
+  \item
+    Otherwise store it as \texttt{pending\_\ =\ \{h.id,\ nowMs\}}.
+  \end{itemize}
+\item
+  \texttt{onMouseWheel}: set \texttt{pending\_.id\ =\ -1}. It is a drag, so scroll instead.
+\item
+  \texttt{resolvePending()} is called at the top of every \texttt{pump} loop iteration and from \texttt{onTimer}. If \texttt{pending\_.id\ \textgreater{}=\ 0} and \texttt{nowMs\ -\ pending\_.t\ \textgreater{}=\ 150}, fire it and set \texttt{pending\_.id\ =\ -1}.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    The loop must not block while a press is pending: call \texttt{pump(haveWork\ =\ true)} while \texttt{pending\_.id\ \textgreater{}=\ 0}.
+  \item
+    This costs at most 150 ms of latency on list rows and nothing elsewhere.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Screen: Main}\label{screen-main}
+
+\begin{verbatim}
+┌──────────────────────────────┐
+│                              │
+│          07:42  :15          │  ← HH:MM in mono, header×3; :ss in mono, title size, dim
+│     Friday, 5 December       │  ← dim, body
+│   Next alarm in 9 h 18 min   │  ← accent, secondary (hidden if none)
+│ ───────────────────────────  │
+│  07:00   Mon–Fri      [ ● ]  │  ← row: time (title, mono) · days summary · toggle
+│  09:30   Once  ♪      [ ○ ]  │  ← ♪ / "file" marker when sound set (M2)
+│  …  (list scrolls by drag)   │
+│                              │
+│  ! Exact alarms are off —    │  ← banner only if !canScheduleExact(); tap → settings
+│    tap to allow              │
+│  Open Clock once after a     │  ← tiny dim footer (ADR-005)
+│  reboot to re-arm alarms     │
+│                       ( + )  │  ← round accent button, bottom-right
+└──────────────────────────────┘
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  Tap a row → Edit(existing). Tap a toggle → flip \texttt{enabled}, then save and reschedule.
+\item
+  \texttt{+} → Edit(new), defaulting to the next whole hour, Once, enabled.
+\item
+  The days summary reads: \texttt{Once}, \texttt{Every\ day}, \texttt{Mon–Fri}, \texttt{Weekends}, or a list such as \texttt{Mon\ Wed\ Fri}.
+\end{itemize}
+
+\subsection{Screen: Edit}\label{screen-edit}
+
+\begin{verbatim}
+┌──────────────────────────────┐
+│  Cancel                Save  │  ← top bar buttons
+│                              │
+│        ▲         ▲           │
+│       07   :    00           │  ← two wheels (drag vertical) + ▲▼ steppers (tap)
+│        ▼         ▼           │     hour 00–23 wraps, minute 00–59 wraps
+│                              │
+│  M  T  W  T  F  S  S         │  ← 7 day chips, filled = selected; none = Once
+│                              │
+│  Label  [ Work           ]   │  ← optional; tap → host->showKeyboard(label) (IME via app_shell)
+│  Sound  Built-in tone   ›    │  ← M2 only; tap → Browser
+│                              │
+│  Rings in 23 h 18 min        │  ← live preview of nextFireMs
+│                              │
+│         [ Delete ]           │  ← existing alarms only, danger colour
+└──────────────────────────────┘
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  Label editing uses \texttt{Host::showKeyboard} and \texttt{onTextEditPortable}. If that gets in the way, labels may be dropped from M1 and recorded as an ADR, because labels are optional.
+\item
+  Save validates nothing beyond the ranges, then stores, saves, reschedules and returns to Main.
+\end{itemize}
+
+\subsection{Screen: Ring}\label{screen-ring}
+
+\begin{verbatim}
+┌──────────────────────────────┐
+│                              │
+│           07:00              │  ← header×4, mono
+│            Work              │  ← label (or "Alarm"), title
+│                              │
+│  ┌────────────────────────┐  │
+│  │        Snooze          │  │  ← ~22% of height, panel colour
+│  │        5 min           │  │
+│  └────────────────────────┘  │
+│  ┌────────────────────────┐  │
+│  │        Dismiss         │  │  ← ~22% of height, accent colour
+│  └────────────────────────┘  │
+└──────────────────────────────┘
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  Both buttons act on press (no drag ambiguity).
+\item
+  The screen is on (\texttt{setKeepAwake(true)}) and the clock ticks every second.
+\item
+  M2: if the file fell back to the tone, show a dim line saying "Couldn\textquotesingle t play song.flac --- using tone".
+\end{itemize}
+
+\subsection{Screen: Browser (M2)}\label{screen-browser-m2}
+
+\begin{verbatim}
+┌──────────────────────────────┐
+│  ‹ Up     /Music/Morning     │  ← path relative to storage root, truncated left
+│ ───────────────────────────  │
+│  ♫ Built-in tone             │  ← always first
+│  ▸ Albums                    │  ← directories first
+│  ▸ Podcasts                  │
+│  ♪ birds.flac                │  ← files (.flac/.mp3 only)
+│  ♪ sunrise.mp3               │
+│  … (drag to scroll)          │
+│ ───────────────────────────  │
+│  ▶ sunrise.mp3 (preview)     │  ← after tapping a file: preview plays (10 s)
+│   [ Cancel ]   [ Select ]    │
+└──────────────────────────────┘
+\end{verbatim}
+
+Without all-files access, the list area shows instead:
+
+\begin{verbatim}
+  Clock needs "All files access" to play your music.
+            [ Grant access ]
+  (Built-in tone works without it.)
+\end{verbatim}
+
+\texttt{Grant\ access} calls \texttt{request\_all\_files\_access(app)}. \texttt{onAppForegrounded} re-checks
+\texttt{has\_all\_files\_access} and reloads the list.
+
+An empty directory shows "No music here", dim.
+
+\end{document}

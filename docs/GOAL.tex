@@ -1,0 +1,151 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Goal prompt (paste this into an autonomous run)}\label{goal-prompt-paste-this-into-an-autonomous-run}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\textbf{Goal:} implement simpleClock through milestone M2 by working \texttt{docs/ROADMAP.md} top-down until every box is ticked or recorded as blocked.
+
+\textbf{Before writing any code, read:} \texttt{CLAUDE.md}, \texttt{docs/ROADMAP.md}, \texttt{docs/DECISIONS.md}, \texttt{docs/ARCHITECTURE.md}. Read the other \texttt{docs/*.md} files when the roadmap step points at them.
+
+\textbf{Rules:}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Do not ask the user anything. When something is undecided, choose the simplest option consistent with \texttt{CLAUDE.md} and \texttt{docs/DECISIONS.md}, record it as a new ADR, and continue.
+\item
+  Use test-first development for \texttt{core/}. Write the test in \texttt{tests/}, watch it fail, implement, and watch it pass. \texttt{ctest} must be green before every commit.
+\item
+  After each numbered roadmap step:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    tick its boxes in \texttt{docs/ROADMAP.md}
+  \item
+    commit with \texttt{git\_wrapper\ commit\ "M\textless{}n\textgreater{}.\textless{}step\textgreater{}:\ \textless{}summary\textgreater{}"}
+  \item
+    Do not push.
+  \end{itemize}
+\item
+  After any change to CMake, Gradle, the manifest or assets, run \texttt{sh\ gradlew\ assembleDebug\ -\/-no-daemon} in \texttt{android/} and the sanity checks in \texttt{docs/BUILD.md}. Fix a failure before moving on; do not stack work on a broken build.
+\item
+  Device steps:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    If \texttt{adb\ devices} lists a device, install and run the checklist in \texttt{docs/TESTING.md}, and record the results there.
+  \item
+    If not, skip only the \textbf{(device)} items, list them under "Blocked on device" in \texttt{docs/ROADMAP.md}, and keep going.
+  \end{itemize}
+\item
+  Never modify anything under \texttt{framework/} or \texttt{assets/fonts/}. Work around library gaps in app code and add a Backlog line.
+\end{enumerate}
+
+\textbf{Hard stops (stop and report, do not improvise):}
+
+\begin{itemize}
+\tightlist
+\item
+  Implementing would need a second Android component (service, receiver, activity) or a permission not listed in ADR-004.
+\item
+  The ADR-005 device check fails: the activity does not launch when the alarm fires.
+\item
+  The same build or test failure persists after 3 genuinely different fix attempts. Report what was tried and the exact error.
+\end{itemize}
+
+\textbf{Done when:}
+
+\begin{itemize}
+\tightlist
+\item
+  every box in M0, M1 and M2 is ticked, or is a (device) item listed under "Blocked on device"
+\item
+  \texttt{ctest} passes
+\item
+  \texttt{assembleDebug} succeeds, with the sanity checks green
+\item
+  README.md and manifest.json show M2
+\item
+  the final commit is made with \texttt{git\_wrapper\ commit}
+\end{itemize}
+
+The final report states:
+
+\begin{itemize}
+\tightlist
+\item
+  what was built
+\item
+  the test results
+\item
+  the device results, or which items are blocked on a device
+\item
+  any new ADRs
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Running a single milestone}\label{running-a-single-milestone}
+
+Replace the first line with "\ldots through milestone M1\ldots" (or M0). The rest stays the same.
+
+\end{document}

@@ -1,0 +1,403 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Android alarms: manifest, JNI recipes, behaviour, verification}\label{android-alarms-manifest-jni-recipes-behaviour-verification}
+
+All Java API use is from C++ (\texttt{platform/android/}), on the glue thread, unless stated
+otherwise.
+
+Helpers come from \texttt{framework/vk\_canvas/platform/android/jni\_util.hh}:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{JNIEnv*\ vce::platform::jni::env\_for(android\_app*)} attaches once and never detaches.
+\item
+  \texttt{bool\ check\_exc(JNIEnv*,\ const\ char*\ where)} logs and clears any pending exception, and returns true if there was one.
+\end{itemize}
+
+\textbf{Call \texttt{check\_exc} after every JNI call. Delete local refs in loops.} The \texttt{android\_app*}
+comes from \texttt{Host::nativeApp()}; \texttt{app-\textgreater{}activity-\textgreater{}clazz} is the activity \texttt{jobject}.
+
+\subsection{MainActivity}\label{mainactivity}
+
+\texttt{android/app/src/main/java/io/nava/simpleclock/MainActivity.java}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{package}\ImportTok{ io}\OperatorTok{.}\ImportTok{nava}\OperatorTok{.}\ImportTok{simpleclock}\OperatorTok{;}
+
+\KeywordTok{import} \ImportTok{android}\OperatorTok{.}\ImportTok{content}\OperatorTok{.}\ImportTok{Intent}\OperatorTok{;}
+\KeywordTok{import} \ImportTok{io}\OperatorTok{.}\ImportTok{nava}\OperatorTok{.}\ImportTok{appshell}\OperatorTok{.}\ImportTok{AppShellActivity}\OperatorTok{;}
+
+\CommentTok{/**}
+ \CommentTok{*}\NormalTok{ The app}\CommentTok{\textquotesingle{}}\NormalTok{s only component }\CommentTok{(}\NormalTok{DECISIONS ADR}\CommentTok{{-}002).}
+ \CommentTok{*}
+ \CommentTok{*}\NormalTok{ loadLibrary}\CommentTok{:}\NormalTok{ NativeActivity dlopen}\CommentTok{()}\NormalTok{s the }\CommentTok{.}\NormalTok{so from native code}\CommentTok{,}\NormalTok{ which never}
+ \CommentTok{*}\NormalTok{ registers it with the JVM }\CommentTok{—}\NormalTok{ without this every native method of}
+ \CommentTok{*}\NormalTok{ AppShellActivity throws UnsatisfiedLinkError on the first frame}\CommentTok{.}
+ \CommentTok{*}
+ \CommentTok{*}\NormalTok{ onNewIntent }\CommentTok{→}\NormalTok{ setIntent}\CommentTok{:}\NormalTok{ launchMode}\CommentTok{="}\NormalTok{singleTask}\CommentTok{"}\NormalTok{ delivers the alarm}\CommentTok{\textquotesingle{}}\NormalTok{s}
+ \CommentTok{*}\NormalTok{ PendingIntent to the RUNNING activity through onNewIntent}\CommentTok{;}\NormalTok{ NativeActivity }\CommentTok{/}
+ \CommentTok{*}\NormalTok{ AppShellActivity don}\CommentTok{\textquotesingle{}}\NormalTok{t store it}\CommentTok{,}\NormalTok{ so getIntent}\CommentTok{()} \CommentTok{—}\NormalTok{ which the native side reads }\CommentTok{—}
+ \CommentTok{*}\NormalTok{ would still return the launcher intent and the alarm would never ring}\CommentTok{.}
+ \CommentTok{*/}
+\KeywordTok{public} \KeywordTok{class}\NormalTok{ MainActivity }\KeywordTok{extends}\NormalTok{ AppShellActivity }\OperatorTok{\{}
+    \DataTypeTok{static} \OperatorTok{\{} \BuiltInTok{System}\OperatorTok{.}\FunctionTok{loadLibrary}\OperatorTok{(}\StringTok{"simple\_clock"}\OperatorTok{);} \OperatorTok{\}}
+
+    \AttributeTok{@Override}
+    \KeywordTok{protected} \DataTypeTok{void} \FunctionTok{onNewIntent}\OperatorTok{(}\NormalTok{Intent intent}\OperatorTok{)} \OperatorTok{\{}
+        \KeywordTok{super}\OperatorTok{.}\FunctionTok{onNewIntent}\OperatorTok{(}\NormalTok{intent}\OperatorTok{);}
+        \FunctionTok{setIntent}\OperatorTok{(}\NormalTok{intent}\OperatorTok{);}
+    \OperatorTok{\}}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+That is the whole file. Nothing else goes in it.
+
+\subsection{Manifest}\label{manifest}
+
+\texttt{android/app/src/main/AndroidManifest.xml}. M0 leaves out the exact-alarm permissions and
+the \texttt{showWhenLocked}/\texttt{turnScreenOn} attributes; M1.4 adds them; M2.1 adds
+\texttt{MANAGE\_EXTERNAL\_STORAGE}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{\textless{}?xml} \OtherTok{version=}\StringTok{"1.0"} \OtherTok{encoding=}\StringTok{"utf{-}8"}\FunctionTok{?\textgreater{}}
+\NormalTok{\textless{}}\KeywordTok{manifest} \OtherTok{xmlns:android=}\StringTok{"http://schemas.android.com/apk/res/android"}
+    \OtherTok{xmlns:tools=}\StringTok{"http://schemas.android.com/tools"}\NormalTok{\textgreater{}}
+
+    \CommentTok{\textless{}!{-}{-} M1: exact alarms. USE\_EXACT\_ALARM (33+) is install{-}time for alarm clocks;}
+\CommentTok{         SCHEDULE\_EXACT\_ALARM covers 31–32 (default{-}granted, revocable). {-}{-}\textgreater{}}
+\NormalTok{    \textless{}}\KeywordTok{uses{-}permission} \OtherTok{android:name=}\StringTok{"android.permission.USE\_EXACT\_ALARM"}\NormalTok{ /\textgreater{}}
+\NormalTok{    \textless{}}\KeywordTok{uses{-}permission} \OtherTok{android:name=}\StringTok{"android.permission.SCHEDULE\_EXACT\_ALARM"}
+        \OtherTok{android:maxSdkVersion=}\StringTok{"32"}\NormalTok{ /\textgreater{}}
+
+    \CommentTok{\textless{}!{-}{-} M2 only: the in{-}app browser reads music with plain paths (ADR{-}011). {-}{-}\textgreater{}}
+\NormalTok{    \textless{}}\KeywordTok{uses{-}permission} \OtherTok{android:name=}\StringTok{"android.permission.MANAGE\_EXTERNAL\_STORAGE"}
+        \OtherTok{tools:ignore=}\StringTok{"ScopedStorage"}\NormalTok{ /\textgreater{}}
+
+\NormalTok{    \textless{}}\KeywordTok{application} \OtherTok{android:label=}\StringTok{"Clock"} \OtherTok{android:theme=}\StringTok{"@style/ClockTheme"}\NormalTok{\textgreater{}}
+\NormalTok{        \textless{}}\KeywordTok{activity}
+            \OtherTok{android:name=}\StringTok{"io.nava.simpleclock.MainActivity"}
+            \OtherTok{android:exported=}\StringTok{"true"}
+            \OtherTok{android:launchMode=}\StringTok{"singleTask"}
+            \OtherTok{android:showWhenLocked=}\StringTok{"true"}
+            \OtherTok{android:turnScreenOn=}\StringTok{"true"}
+            \OtherTok{android:screenOrientation=}\StringTok{"portrait"}
+            \OtherTok{android:configChanges=}\StringTok{"orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|density|fontScale|locale|layoutDirection|touchscreen|colorMode"}
+            \OtherTok{android:label=}\StringTok{"Clock"}\NormalTok{\textgreater{}}
+\NormalTok{            \textless{}}\KeywordTok{meta{-}data} \OtherTok{android:name=}\StringTok{"android.app.lib\_name"} \OtherTok{android:value=}\StringTok{"simple\_clock"}\NormalTok{ /\textgreater{}}
+\NormalTok{            \textless{}}\KeywordTok{intent{-}filter}\NormalTok{\textgreater{}}
+\NormalTok{                \textless{}}\KeywordTok{action} \OtherTok{android:name=}\StringTok{"android.intent.action.MAIN"}\NormalTok{ /\textgreater{}}
+\NormalTok{                \textless{}}\KeywordTok{category} \OtherTok{android:name=}\StringTok{"android.intent.category.LAUNCHER"}\NormalTok{ /\textgreater{}}
+\NormalTok{            \textless{}/}\KeywordTok{intent{-}filter}\NormalTok{\textgreater{}}
+\NormalTok{        \textless{}/}\KeywordTok{activity}\NormalTok{\textgreater{}}
+\NormalTok{    \textless{}/}\KeywordTok{application}\NormalTok{\textgreater{}}
+\NormalTok{\textless{}/}\KeywordTok{manifest}\NormalTok{\textgreater{}}
+\end{Highlighting}
+\end{Shaded}
+
+Why each piece is there:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\texttt{singleTask} plus the full \texttt{configChanges} list:} if the activity is ever recreated, \texttt{android\_main} returns and the app dies mid-ring. This was learned in Matrix\_Player.
+\item
+  \textbf{The theme:} avoids a black flash during Vulkan start-up.
+\item
+  \textbf{\texttt{showWhenLocked}/\texttt{turnScreenOn} (API 27+):} let the ring screen appear over the keyguard with the screen turned on.
+\end{itemize}
+
+\subsection{Schedule (alarm\_scheduler.cc)}\label{schedule-alarm_schedulercc}
+
+Get the context\textquotesingle s class loader once, and cache \texttt{jclass} global refs for:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{android/app/AlarmManager}
+\item
+  \texttt{android/app/AlarmManager\$AlarmClockInfo}
+\item
+  \texttt{android/app/PendingIntent}
+\item
+  \texttt{android/content/Intent}
+\item
+  \texttt{io/nava/simpleclock/MainActivity}
+\end{itemize}
+
+Framework classes may use \texttt{FindClass} (the glue thread is attached through the activity,
+but use the loader for safety). App classes \textbf{must} use the loader:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{jobject act    }\OperatorTok{=}\NormalTok{ app}\OperatorTok{{-}\textgreater{}}\NormalTok{activity}\OperatorTok{{-}\textgreater{}}\NormalTok{clazz}\OperatorTok{;}
+\NormalTok{jclass  actCls }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetObjectClass}\OperatorTok{(}\NormalTok{act}\OperatorTok{);}
+\NormalTok{jobject loader }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallObjectMethod}\OperatorTok{(}\NormalTok{act}\OperatorTok{,}
+\NormalTok{    env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{actCls}\OperatorTok{,} \StringTok{"getClassLoader"}\OperatorTok{,} \StringTok{"()Ljava/lang/ClassLoader;"}\OperatorTok{));}
+\NormalTok{jclass  ldrCls }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{FindClass}\OperatorTok{(}\StringTok{"java/lang/ClassLoader"}\OperatorTok{);}
+\NormalTok{jmethodID loadClass }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{ldrCls}\OperatorTok{,} \StringTok{"loadClass"}\OperatorTok{,} \StringTok{"(Ljava/lang/String;)Ljava/lang/Class;"}\OperatorTok{);}
+\NormalTok{jstring name   }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{NewStringUTF}\OperatorTok{(}\StringTok{"io.nava.simpleclock.MainActivity"}\OperatorTok{);}   \CommentTok{// dots, not slashes}
+\NormalTok{jclass mainCls }\OperatorTok{=} \OperatorTok{(}\NormalTok{jclass}\OperatorTok{)}\NormalTok{env}\OperatorTok{{-}\textgreater{}}\NormalTok{NewGlobalRef}\OperatorTok{(}\NormalTok{env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallObjectMethod}\OperatorTok{(}\NormalTok{loader}\OperatorTok{,}\NormalTok{ loadClass}\OperatorTok{,}\NormalTok{ name}\OperatorTok{));}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Building the PendingIntent}\label{building-the-pendingintent}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{// Intent i = new Intent(act, MainActivity.class);}
+\NormalTok{jobject intent }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{NewObject}\OperatorTok{(}\NormalTok{intentCls}\OperatorTok{,}
+\NormalTok{    env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{intentCls}\OperatorTok{,} \StringTok{"\textless{}init\textgreater{}"}\OperatorTok{,} \StringTok{"(Landroid/content/Context;Ljava/lang/Class;)V"}\OperatorTok{),}\NormalTok{ act}\OperatorTok{,}\NormalTok{ mainCls}\OperatorTok{);}
+\CommentTok{// i.setAction("io.nava.simpleclock.FIRE");  — makes the operation intent distinct from showIntent}
+\CommentTok{// i.putExtra("clock\_fire", std::to\_string(atMs))}
+\NormalTok{env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallObjectMethod}\OperatorTok{(}\NormalTok{intent}\OperatorTok{,}
+\NormalTok{    env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{intentCls}\OperatorTok{,} \StringTok{"putExtra"}\OperatorTok{,} \StringTok{"(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;"}\OperatorTok{),}
+\NormalTok{    jKey}\OperatorTok{,}\NormalTok{ jVal}\OperatorTok{);}
+\CommentTok{// i.addFlags(FLAG\_ACTIVITY\_NEW\_TASK 0x10000000 | FLAG\_ACTIVITY\_SINGLE\_TOP 0x20000000)}
+
+\CommentTok{// PendingIntent.getActivity(act, 0, i, FLAG\_UPDATE\_CURRENT 0x08000000 | FLAG\_IMMUTABLE 0x04000000)}
+\NormalTok{jmethodID getActivity }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetStaticMethodID}\OperatorTok{(}\NormalTok{piCls}\OperatorTok{,} \StringTok{"getActivity"}\OperatorTok{,}
+    \StringTok{"(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;"}\OperatorTok{);}
+\NormalTok{jobject op }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallStaticObjectMethod}\OperatorTok{(}\NormalTok{piCls}\OperatorTok{,}\NormalTok{ getActivity}\OperatorTok{,}\NormalTok{ act}\OperatorTok{,} \DecValTok{0}\OperatorTok{,}\NormalTok{ intent}\OperatorTok{,} \BaseNTok{0x08000000} \OperatorTok{|} \BaseNTok{0x04000000}\OperatorTok{);}
+\end{Highlighting}
+\end{Shaded}
+
+\texttt{showIntent} is the same, but with requestCode \texttt{1}, no extra and no action. The system
+opens it when the user taps the alarm icon in the status bar.
+
+\subsubsection{setAlarmClock / cancel}\label{setalarmclock--cancel}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{jobject am }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallObjectMethod}\OperatorTok{(}\NormalTok{act}\OperatorTok{,}
+\NormalTok{    env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{actCls}\OperatorTok{,} \StringTok{"getSystemService"}\OperatorTok{,} \StringTok{"(Ljava/lang/String;)Ljava/lang/Object;"}\OperatorTok{),}
+\NormalTok{    env}\OperatorTok{{-}\textgreater{}}\NormalTok{NewStringUTF}\OperatorTok{(}\StringTok{"alarm"}\OperatorTok{));}                         \CommentTok{// Context.ALARM\_SERVICE}
+\CommentTok{// new AlarmManager.AlarmClockInfo(long triggerTime, PendingIntent showIntent)}
+\NormalTok{jobject info }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{NewObject}\OperatorTok{(}\NormalTok{infoCls}\OperatorTok{,}
+\NormalTok{    env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{infoCls}\OperatorTok{,} \StringTok{"\textless{}init\textgreater{}"}\OperatorTok{,} \StringTok{"(JLandroid/app/PendingIntent;)V"}\OperatorTok{),} \OperatorTok{(}\NormalTok{jlong}\OperatorTok{)}\NormalTok{atMs}\OperatorTok{,}\NormalTok{ show}\OperatorTok{);}
+\NormalTok{env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallVoidMethod}\OperatorTok{(}\NormalTok{am}\OperatorTok{,}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{amCls}\OperatorTok{,} \StringTok{"setAlarmClock"}\OperatorTok{,}
+    \StringTok{"(Landroid/app/AlarmManager$AlarmClockInfo;Landroid/app/PendingIntent;)V"}\OperatorTok{),}\NormalTok{ info}\OperatorTok{,}\NormalTok{ op}\OperatorTok{);}
+\CommentTok{// cancel:}
+\NormalTok{env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallVoidMethod}\OperatorTok{(}\NormalTok{am}\OperatorTok{,}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{amCls}\OperatorTok{,} \StringTok{"cancel"}\OperatorTok{,} \StringTok{"(Landroid/app/PendingIntent;)V"}\OperatorTok{),}\NormalTok{ op}\OperatorTok{);}
+\end{Highlighting}
+\end{Shaded}
+
+\texttt{setAlarmClock} throws \texttt{SecurityException} if exact alarms are not permitted. \texttt{check\_exc}
+catches it: log it, and set a flag so the UI shows the banner.
+
+\subsubsection{canScheduleExactAlarms / settings screen}\label{canscheduleexactalarms--settings-screen}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{if} \OperatorTok{(}\NormalTok{android\_get\_device\_api\_level}\OperatorTok{()} \OperatorTok{\textgreater{}=} \DecValTok{31}\OperatorTok{)} \OperatorTok{\{}
+\NormalTok{    jboolean ok }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallBooleanMethod}\OperatorTok{(}\NormalTok{am}\OperatorTok{,}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{amCls}\OperatorTok{,} \StringTok{"canScheduleExactAlarms"}\OperatorTok{,} \StringTok{"()Z"}\OperatorTok{));}
+\OperatorTok{\}}
+\CommentTok{// Open: new Intent("android.settings.REQUEST\_SCHEDULE\_EXACT\_ALARM",}
+\CommentTok{//                  Uri.parse("package:io.nava.simpleclock")); act.startActivity(i)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Intent (intent\_bridge.cc)}\label{intent-intent_bridgecc}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{// Intent i = act.getIntent(); String s = i.getStringExtra("clock\_fire");}
+\CommentTok{// if (s != null) \{ i.removeExtra("clock\_fire"); return std::stoll(s); \}}
+\NormalTok{jobject i }\OperatorTok{=}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallObjectMethod}\OperatorTok{(}\NormalTok{act}\OperatorTok{,}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{actCls}\OperatorTok{,} \StringTok{"getIntent"}\OperatorTok{,} \StringTok{"()Landroid/content/Intent;"}\OperatorTok{));}
+\NormalTok{jstring s }\OperatorTok{=} \OperatorTok{(}\NormalTok{jstring}\OperatorTok{)}\NormalTok{env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallObjectMethod}\OperatorTok{(}\NormalTok{i}\OperatorTok{,}
+\NormalTok{    env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{intentCls}\OperatorTok{,} \StringTok{"getStringExtra"}\OperatorTok{,} \StringTok{"(Ljava/lang/String;)Ljava/lang/String;"}\OperatorTok{),}\NormalTok{ jKey}\OperatorTok{);}
+\NormalTok{env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallVoidMethod}\OperatorTok{(}\NormalTok{i}\OperatorTok{,}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{intentCls}\OperatorTok{,} \StringTok{"removeExtra"}\OperatorTok{,} \StringTok{"(Ljava/lang/String;)V"}\OperatorTok{),}\NormalTok{ jKey}\OperatorTok{);}
+\CommentTok{// moveTaskToBack:}
+\NormalTok{env}\OperatorTok{{-}\textgreater{}}\NormalTok{CallBooleanMethod}\OperatorTok{(}\NormalTok{act}\OperatorTok{,}\NormalTok{ env}\OperatorTok{{-}\textgreater{}}\NormalTok{GetMethodID}\OperatorTok{(}\NormalTok{actCls}\OperatorTok{,} \StringTok{"moveTaskToBack"}\OperatorTok{,} \StringTok{"(Z)Z"}\OperatorTok{),}\NormalTok{ JNI\_TRUE}\OperatorTok{);}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item
+  The extra is an ASCII digit string, so \texttt{GetStringUTFChars} is safe here.
+\item
+  For anything user-visible (labels, paths), convert through UTF-16 (\texttt{utf16\_utf8.hh}), never \texttt{NewStringUTF}, because modified UTF-8 breaks emoji.
+\item
+  Alternative: \texttt{app\_shell/os/launch\_intent.hh}\textquotesingle s \texttt{read\_string\_extra(app,\ "clock\_fire")} reads the extra, but it does not remove it. Use our own bridge for take-and-remove.
+\end{itemize}
+
+\subsection{Audio on the alarm stream (alarm\_sink.cc)}\label{audio-on-the-alarm-stream-alarm_sinkcc}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{AAudioStreamBuilder}\OperatorTok{*}\NormalTok{ b}\OperatorTok{;}\NormalTok{ AAudio\_createStreamBuilder}\OperatorTok{(\&}\NormalTok{b}\OperatorTok{);}
+\NormalTok{AAudioStreamBuilder\_setDirection}\OperatorTok{(}\NormalTok{b}\OperatorTok{,}\NormalTok{ AAUDIO\_DIRECTION\_OUTPUT}\OperatorTok{);}
+\NormalTok{AAudioStreamBuilder\_setFormat}\OperatorTok{(}\NormalTok{b}\OperatorTok{,}\NormalTok{ AAUDIO\_FORMAT\_PCM\_I16}\OperatorTok{);}
+\NormalTok{AAudioStreamBuilder\_setChannelCount}\OperatorTok{(}\NormalTok{b}\OperatorTok{,}\NormalTok{ fmt}\OperatorTok{.}\NormalTok{channels}\OperatorTok{);}
+\NormalTok{AAudioStreamBuilder\_setSampleRate}\OperatorTok{(}\NormalTok{b}\OperatorTok{,}\NormalTok{ fmt}\OperatorTok{.}\NormalTok{sampleRate}\OperatorTok{);}         \CommentTok{// granted may differ → read back}
+\NormalTok{AAudioStreamBuilder\_setSharingMode}\OperatorTok{(}\NormalTok{b}\OperatorTok{,}\NormalTok{ AAUDIO\_SHARING\_MODE\_SHARED}\OperatorTok{);}
+\NormalTok{AAudioStreamBuilder\_setPerformanceMode}\OperatorTok{(}\NormalTok{b}\OperatorTok{,}\NormalTok{ AAUDIO\_PERFORMANCE\_MODE\_NONE}\OperatorTok{);}
+\NormalTok{AAudioStreamBuilder\_setUsage}\OperatorTok{(}\NormalTok{b}\OperatorTok{,}\NormalTok{ AAUDIO\_USAGE\_ALARM}\OperatorTok{);}          \CommentTok{// API 28 — the reason minSdk is 28}
+\NormalTok{AAudioStreamBuilder\_setContentType}\OperatorTok{(}\NormalTok{b}\OperatorTok{,}\NormalTok{ AAUDIO\_CONTENT\_TYPE\_SONIFICATION}\OperatorTok{);}
+\NormalTok{AAudioStreamBuilder\_setErrorCallback}\OperatorTok{(}\NormalTok{b}\OperatorTok{,}\NormalTok{ onError}\OperatorTok{,} \KeywordTok{this}\OperatorTok{);}       \CommentTok{// sets disconnected\_ flag only}
+\NormalTok{AAudioStreamBuilder\_openStream}\OperatorTok{(}\NormalTok{b}\OperatorTok{,} \OperatorTok{\&}\VariableTok{stream\_}\OperatorTok{);}\NormalTok{ AAudioStreamBuilder\_delete}\OperatorTok{(}\NormalTok{b}\OperatorTok{);}
+\NormalTok{granted}\OperatorTok{.}\NormalTok{sampleRate }\OperatorTok{=}\NormalTok{ AAudioStream\_getSampleRate}\OperatorTok{(}\VariableTok{stream\_}\OperatorTok{);}
+\NormalTok{AAudioStream\_requestStart}\OperatorTok{(}\VariableTok{stream\_}\OperatorTok{);}
+\CommentTok{// write: AAudioStream\_write(stream\_, data, frames, 100\textquotesingle{}000\textquotesingle{}000 /*ns*/)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item
+  The volume follows the \textbf{alarm} volume slider, and it plays even when media is muted.
+\item
+  Do not touch audio focus; that needs Java and is not needed for the alarm usage.
+\item
+  The tone is rendered at the granted rate, so the tone never needs resampling.
+\end{itemize}
+
+\subsection{Behaviour matrix (what to expect, and what to verify in TESTING.md)}\label{behaviour-matrix-what-to-expect-and-what-to-verify-in-testingmd}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Situation & setAlarmClock alarm & Our handling \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+App foreground & fires → onNewIntent & \texttt{checkFire} on focus/foreground \\
+App backgrounded & fires → activity brought to front & warm path \\
+Swiped from recents & process may die; the alarm stays & cold path \\
+\texttt{adb\ shell\ am\ kill} / low-memory kill & the alarm stays & cold path \\
+Doze / idle & exempt (alarm clock) & --- \\
+Screen locked/off & activity shows over the keyguard, screen on & \texttt{showWhenLocked}/\texttt{turnScreenOn} \\
+\textbf{Force stop} & \textbf{alarm cleared} (OS) & rescheduled on the next open \\
+\textbf{Reboot} & \textbf{alarm cleared} & rescheduled on the next open, with a notice (ADR-005) \\
+Time/zone change & the alarm stays at an absolute time & rescheduled on the next foreground (ADR-010 gap) \\
+Exact alarms revoked (31--32) & \texttt{SecurityException} & banner + settings \\
+\end{longtable}
+}
+
+\subsection{adb verification helpers}\label{adb-verification-helpers}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{adb}\NormalTok{ shell dumpsys alarm }\KeywordTok{|} \FunctionTok{grep} \AttributeTok{{-}A3}\NormalTok{ io.nava.simpleclock      }\CommentTok{\# is our alarm registered? when?}
+\ExtensionTok{adb}\NormalTok{ shell am kill io.nava.simpleclock                       }\CommentTok{\# kill the process (background first: press Home)}
+\ExtensionTok{adb}\NormalTok{ shell input keyevent KEYCODE\_POWER                      }\CommentTok{\# screen off / lock}
+\ExtensionTok{adb}\NormalTok{ shell dumpsys deviceidle force{-}idle                     }\CommentTok{\# force Doze (unforce: dumpsys deviceidle unforce)}
+\ExtensionTok{adb}\NormalTok{ logcat }\AttributeTok{{-}s}\NormalTok{ ClockMain:V AndroidHost:V simple\_clock:V}
+\ExtensionTok{adb}\NormalTok{ shell run{-}as io.nava.simpleclock cat files/alarms.txt   }\CommentTok{\# debug builds only}
+\ExtensionTok{adb}\NormalTok{ shell am start }\AttributeTok{{-}n}\NormalTok{ io.nava.simpleclock/.MainActivity }\AttributeTok{{-}{-}es}\NormalTok{ clock\_fire }\VariableTok{$(($(}\FunctionTok{date}\NormalTok{ +\%s}\VariableTok{)}\OperatorTok{*}\DecValTok{1000}\VariableTok{))}  \CommentTok{\# simulate a fire}
+\end{Highlighting}
+\end{Shaded}
+
+
+\end{document}

@@ -1,0 +1,628 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Framework cheat-sheet}\label{framework-cheat-sheet}
+
+\begin{quote}
+\textbf{Framework migration 2026-12-19 (supersedes the older text below where they differ).}
+\texttt{vulkan\_font\_engine} is its own submodule \texttt{framework/vulkan\_font\_engine}, passed to CMake as
+\texttt{FONT\_ENGINE\_DIR} (android/CMakeLists.txt). Link \texttt{vk\_canvas\_engine} + \texttt{vk\_canvas\_text}
+(\texttt{vk\_canvas\_core} is a deprecated alias). Text is \texttt{textOf(canvas)} (\texttt{text\_compat.hh}); there is no
+\texttt{uiFont\_}/\texttt{Font} and the \texttt{Canvas} constructor has no font argument. \texttt{uploadTextAtlas} is
+\texttt{vce::uploadTextAtlas(renderer,\ font)} and \texttt{draw()} bakes missing sizes itself; the host only
+re-arms one frame when \texttt{renderer\_-\textgreater{}takeTextAtlasBaked()}. The canvas shaders all come from
+\texttt{vk\_canvas/shaders\_src}; the font engine supplies only \texttt{text\_*} and \texttt{glyph\_*}. The full manual is
+\texttt{docs/manual/main.tex}.
+\end{quote}
+
+Everything here was verified against the Matrix\_Player checkout of the same pinned commits
+(\texttt{/home/nerio/code/minervarr/Matrix\_Player/framework}). The paths below are relative to this
+repo once the submodules are added.
+
+\begin{itemize}
+\tightlist
+\item
+  Licence: the libraries are AGPLv3.
+\item
+  \texttt{framework/xboom} is not used.
+\item
+  The framework\textquotesingle s own \texttt{CLAUDE.md} files are authoritative on internals.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{\texorpdfstring{app\_shell: \texttt{framework/vk\_canvas/app\_shell/}}{app\_shell: framework/vk\_canvas/app\_shell/}}\label{app_shell-frameworkvk_canvasapp_shell}
+
+\begin{quote}
+It lives \textbf{inside} vk\_canvas. Matrix\_Player\textquotesingle s \texttt{framework/app\_shell} folder is an empty leftover.
+\end{quote}
+
+\subsubsection{CMake}\label{cmake}
+
+Set these before \texttt{add\_subdirectory(framework/vk\_canvas/app\_shell)}:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Variable & Value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{APP\_SHELL\_APP\_NAME} & \texttt{simple\_clock} (the logcat tag) \\
+\texttt{APP\_SHELL\_NATIVE\_APP\_GLUE\_DIR} & \texttt{\$\{ANDROID\_NDK\}/sources/android/native\_app\_glue} (\textbf{required}, otherwise FATAL\_ERROR) \\
+\end{longtable}
+}
+
+Then call \texttt{target\_include\_directories(app\_shell\ PUBLIC\ \$\{CMAKE\_CURRENT\_SOURCE\_DIR\}/generated)} right after \texttt{add\_subdirectory}, so that \texttt{ui\_metrics.cc} finds \texttt{ui\_min\_text\_size.gen.h}. At this pin there is \textbf{no} \texttt{APP\_SHELL\_EXTRA\_INCLUDE} variable; VideoPlayer sets one, but it is a no-op here.
+
+Targets:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{app\_shell}: portable. \texttt{ui\_metrics}, \texttt{ui\_orientation}, \texttt{utf16\_utf8}.
+\item
+  \texttt{app\_shell\_android}: \texttt{activity\_bridge}, \texttt{android\_host}, \texttt{app\_paths\_android}, \texttt{launch\_intent}, \texttt{safe\_area}, \texttt{storage\_permission}.
+\end{itemize}
+
+The consumer must compile these itself:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{framework/vk\_canvas/platform/android/android\_platform.cc}
+\item
+  \texttt{android\_native\_app\_glue.c}
+\end{itemize}
+
+The Java half (\texttt{platform/android/java/io/nava/appshell/AppShellActivity.java}) is compiled by
+Gradle through \texttt{sourceSets.main.java.srcDirs}.
+
+\subsubsection{\texorpdfstring{Host (\texttt{host.hh}), called by the app}{Host (host.hh), called by the app}}\label{host-hosthh-called-by-the-app}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{virtual} \DataTypeTok{bool}\NormalTok{ init}\OperatorTok{(}\NormalTok{AppView}\OperatorTok{*}\NormalTok{ owner}\OperatorTok{)} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+\KeywordTok{virtual}\NormalTok{ SurfaceProvider}\OperatorTok{\&}\NormalTok{ surfaceProvider}\OperatorTok{()} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+\KeywordTok{virtual}\NormalTok{ AssetReader}\OperatorTok{\&}\NormalTok{ assetReader}\OperatorTok{()} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}        \CommentTok{// APK assets: "shaders/x.spv", "fonts/x.otf"}
+\KeywordTok{virtual}\NormalTok{ SafeInsets safeInsets}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;}         \CommentTok{// display cutout only}
+\KeywordTok{virtual} \DataTypeTok{float}\NormalTok{ displayDpi}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;}
+\KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ invalidate}\OperatorTok{()} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+\KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ setKeepAwake}\OperatorTok{(}\DataTypeTok{bool}\NormalTok{ on}\OperatorTok{)} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}        \CommentTok{// FLAG\_KEEP\_SCREEN\_ON}
+\KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ postAppEvent}\OperatorTok{(}\DataTypeTok{int}\NormalTok{ id}\OperatorTok{,} \DataTypeTok{intptr\_t}\NormalTok{ p1 }\OperatorTok{=} \DecValTok{0}\OperatorTok{,} \DataTypeTok{intptr\_t}\NormalTok{ p2 }\OperatorTok{=} \DecValTok{0}\OperatorTok{)} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}   \CommentTok{// ANY thread}
+\KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ startTimer}\OperatorTok{(}\DataTypeTok{int}\NormalTok{ id}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ intervalMs}\OperatorTok{)} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}   \CommentTok{// ONE timerfd; id not honoured}
+\KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ stopTimer}\OperatorTok{(}\DataTypeTok{int}\NormalTok{ id}\OperatorTok{)} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+\KeywordTok{virtual} \DataTypeTok{bool}\NormalTok{ inputIsTouch}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;}
+\KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ pump}\OperatorTok{(}\DataTypeTok{bool}\NormalTok{ haveWork}\OperatorTok{)} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}          \CommentTok{// ALooper\_pollOnce(haveWork ? 0 : {-}1)}
+\KeywordTok{virtual} \DataTypeTok{bool}\NormalTok{ quitRequested}\OperatorTok{()} \AttributeTok{const} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+\KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ showErrorMessage}\OperatorTok{(}\AttributeTok{const} \BuiltInTok{std::}\NormalTok{string}\OperatorTok{\&,} \AttributeTok{const} \BuiltInTok{std::}\NormalTok{string}\OperatorTok{\&)} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+\KeywordTok{virtual}\NormalTok{ JavaVM}\OperatorTok{*}\NormalTok{ javaVm}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;} \KeywordTok{virtual} \DataTypeTok{void}\OperatorTok{*}\NormalTok{ activityObject}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;}
+\KeywordTok{virtual} \DataTypeTok{void}\OperatorTok{*}\NormalTok{ nativeApp}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;}               \CommentTok{// android\_app* on Android}
+\BuiltInTok{std::}\NormalTok{unique\_ptr}\OperatorTok{\textless{}}\NormalTok{Host}\OperatorTok{\textgreater{}}\NormalTok{ make\_host}\OperatorTok{();}             \CommentTok{// nullptr on Android — construct AndroidHost}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{\texorpdfstring{AppView (\texttt{app\_view.hh}), implemented by ClockView}{AppView (app\_view.hh), implemented by ClockView}}\label{appview-app_viewhh-implemented-by-clockview}
+
+\begin{itemize}
+\tightlist
+\item
+  Pure virtual: \texttt{onHostResized()} and \texttt{shutdown()}.
+\item
+  Overridden by ClockView:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{onHostReady()}: first pump; everything is valid from here.
+  \item
+    \texttt{onAppForegrounded()} / \texttt{onAppBackgrounded()}: RESUME / PAUSE.
+  \item
+    \texttt{onHostFocusGained()}
+  \item
+    \texttt{onSurfaceLost()} / \texttt{bool\ onSurfaceRecreated()}
+  \item
+    \texttt{onLButtonDown(x,\ y)}: a tap, at contact.
+  \item
+    \texttt{onMouseWheel(dx,\ dy,\ mods)}: a drag past the 24 px slop, 1:1 pixels.
+  \item
+    \texttt{onDragEnd(x,\ y)}
+  \item
+    \texttt{onNavBack()}
+  \item
+    \texttt{onTimer(id)}
+  \item
+    \texttt{onAppEvent(id,\ p1,\ p2)}
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{\texorpdfstring{AndroidHost (\texttt{os/android\_host.hh})}{AndroidHost (os/android\_host.hh)}}\label{androidhost-osandroid_hosthh}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{explicit}\NormalTok{ AndroidHost}\OperatorTok{(}\NormalTok{android\_app}\OperatorTok{*}\NormalTok{ state}\OperatorTok{,} \AttributeTok{const} \DataTypeTok{char}\OperatorTok{*}\NormalTok{ launchExtraKey }\OperatorTok{=} \KeywordTok{nullptr}\OperatorTok{,}
+                     \AttributeTok{const} \DataTypeTok{char}\OperatorTok{*}\NormalTok{ fallback }\OperatorTok{=} \KeywordTok{nullptr}\OperatorTok{,} \DataTypeTok{bool}\NormalTok{ requestAllFilesAccess }\OperatorTok{=} \KeywordTok{true}\OperatorTok{);}
+\CommentTok{// simpleClock: AndroidHost(state, "clock\_fire", "", /*requestAllFilesAccess=*/false)}
+\end{Highlighting}
+\end{Shaded}
+
+Behaviour:
+
+\begin{itemize}
+\tightlist
+\item
+  It redirects stdout and stderr to logcat.
+\item
+  \texttt{init()} sets the \texttt{app\_paths} to \texttt{("",\ internalDataPath)}, so \texttt{app\_paths::stateDir()} == \texttt{internalDataPath\ +\ "/"} and \texttt{exeDir()} == \texttt{""}. An asset path is simply \texttt{"fonts/x.otf"}.
+\item
+  It pumps until the window exists.
+\item
+  \texttt{INIT\_WINDOW} → immersive mode + \texttt{onSurfaceRecreated}
+\item
+  \texttt{TERM\_WINDOW} → \texttt{onSurfaceLost}
+\item
+  \texttt{RESUME} → \texttt{onHostReady} (the first time), then \texttt{onAppForegrounded}
+\item
+  \texttt{PAUSE} → \texttt{onAppBackgrounded}
+\item
+  \texttt{WINDOW\_RESIZED} / \texttt{CONFIG\_CHANGED} → \texttt{onHostResized}
+\item
+  All callbacks are gated on \texttt{appReady\_}.
+\item
+  Touch: a tap is \texttt{onLButtonDown}; past the 24 px slop the movement becomes \texttt{onMouseWheel}; release is \texttt{onDragEnd}. A double tap is two taps under 400 ms apart. There is no fling.
+\end{itemize}
+
+\subsubsection{\texorpdfstring{Android helpers (\texttt{os/})}{Android helpers (os/)}}\label{android-helpers-os}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{activity\_bridge.hh} (\texttt{namespace\ activity}):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{set\_keep\_screen\_on(bool)}
+  \item
+    \texttt{std::string\ external\_storage\_root()}
+  \item
+    \texttt{float\ display\_dpi()}
+  \item
+    \texttt{request\_orientation(int)}
+  \end{itemize}
+\item
+  \texttt{launch\_intent.hh}: \texttt{std::string\ read\_string\_extra(android\_app*,\ const\ char*\ key,\ const\ std::string\&\ fallback\ =\ \{\})}. It reads only; it does not remove.
+\item
+  \texttt{storage\_permission.hh}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{void\ request\_all\_files\_access(android\_app*)}
+  \item
+    \texttt{bool\ has\_all\_files\_access(android\_app*)}
+  \end{itemize}
+\item
+  \texttt{app\_paths.hh}: \texttt{app\_paths::stateDir()}, \texttt{app\_paths::exeDir()}
+\item
+  \texttt{utf16\_utf8.hh}: \texttt{utf16::to\_utf8}, \texttt{utf16::to\_utf16}. Use these for JNI strings that a user can see.
+\end{itemize}
+
+\subsection{\texorpdfstring{vk\_canvas: \texttt{framework/vk\_canvas/}}{vk\_canvas: framework/vk\_canvas/}}\label{vk_canvas-frameworkvk_canvas}
+
+\subsubsection{CMake}\label{cmake-1}
+
+\texttt{add\_subdirectory(framework/vk\_canvas/core)} → \texttt{vk\_canvas\_core} (umbrella).
+
+\begin{itemize}
+\tightlist
+\item
+  It pulls in \texttt{first\_party/vulkan\_font\_engine/core} (\texttt{vk\_font\_core}: FreeType, msdfgen) and \texttt{img\_decode\_kit}.
+\item
+  On Android it links the NDK \texttt{vulkan}.
+\end{itemize}
+
+Options: \texttt{VCE\_BUILD\_UI} ON (harmless), \texttt{VCE\_BUILD\_TESTS} OFF, \texttt{VCE\_SLANGC}.
+
+Shaders: \texttt{include(framework/vk\_canvas/cmake/VceShaders.cmake)}, then:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{vce\_compile\_slang}\NormalTok{(clock\_font\_shaders }\DecValTok{$\{SHADER\_DIR\}}
+    \DecValTok{$\{VKC\}}\NormalTok{/first\_party/vulkan\_font\_engine/shaders\_src}
+\NormalTok{    composite\_vert composite\_frag text\_vert text\_frag glyph\_area glyph\_resolve)}
+\FunctionTok{vce\_compile\_slang\_stage}\NormalTok{(clock\_font\_compute\_shaders }\DecValTok{$\{SHADER\_DIR\}}
+    \DecValTok{$\{VKC\}}\NormalTok{/first\_party/vulkan\_font\_engine/shaders\_src compute tiling coverage)}
+\FunctionTok{vce\_compile\_slang}\NormalTok{(clock\_vk\_canvas\_shaders }\DecValTok{$\{SHADER\_DIR\}}
+    \DecValTok{$\{VKC\}}\NormalTok{/shaders\_src overlay\_vert overlay\_frag image\_vert image\_frag shape\_vert shape\_frag)}
+\end{Highlighting}
+\end{Shaded}
+
+Here \texttt{SHADER\_DIR\ =\ android/app/src/main/assets/shaders}. The Renderer loads all 12 or more \texttt{.spv} files by name from the assets.
+
+\subsubsection{\texorpdfstring{Android platform (\texttt{platform/android/})}{Android platform (platform/android/)}}\label{android-platform-platformandroid}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{android\_platform.hh}: \texttt{AndroidAssetReader(AAssetManager*)}, \texttt{AndroidSurfaceProvider(ANativeWindow*)} (with \texttt{set\_window()}), \texttt{AndroidFrameWaker(ALooper*)}. AndroidHost owns these; reach them through \texttt{host-\textgreater{}surfaceProvider()} and \texttt{host-\textgreater{}assetReader()}.
+\item
+  \texttt{jni\_util.hh}: \texttt{vce::platform::jni::env\_for(android\_app*)}, \texttt{check\_exc(env,\ where)}
+\item
+  \texttt{fullscreen.hh}: immersive mode, which AndroidHost already applies.
+\end{itemize}
+
+\subsubsection{\texorpdfstring{Renderer (\texttt{core/gpu/renderer.hh})}{Renderer (core/gpu/renderer.hh)}}\label{renderer-coregpurendererhh}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Renderer}\OperatorTok{(}\NormalTok{SurfaceProvider}\OperatorTok{\&,}\NormalTok{ AssetReader}\OperatorTok{\&,} \DataTypeTok{uint32\_t}\NormalTok{ desiredSwapchainImages }\OperatorTok{=} \DecValTok{4}\OperatorTok{,}
+\NormalTok{         OutputTarget }\OperatorTok{=}\NormalTok{ OutputTarget}\OperatorTok{::}\NormalTok{SdrSrgb}\OperatorTok{,}\NormalTok{ PresentPolicy }\OperatorTok{=}\NormalTok{ PresentPolicy}\OperatorTok{::}\NormalTok{Latency}\OperatorTok{);}
+\DataTypeTok{void}\NormalTok{ draw}\OperatorTok{(}\AttributeTok{const} \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\DataTypeTok{float}\OperatorTok{\textgreater{}\&}\NormalTok{ overlay\_curves}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ overlay\_rotation\_deg}\OperatorTok{,}
+          \AttributeTok{const} \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{ImageDraw}\OperatorTok{\textgreater{}\&}\NormalTok{ images }\OperatorTok{=} \OperatorTok{\{\},} \AttributeTok{const} \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{ImageDraw}\OperatorTok{\textgreater{}\&}\NormalTok{ fg }\OperatorTok{=} \OperatorTok{\{\},}
+          \AttributeTok{const} \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\DataTypeTok{float}\OperatorTok{\textgreater{}\&}\NormalTok{ msdfQuads }\OperatorTok{=} \OperatorTok{\{\},} \AttributeTok{const} \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\DataTypeTok{float}\OperatorTok{\textgreater{}\&}\NormalTok{ shapeVerts }\OperatorTok{=} \OperatorTok{\{\},}
+          \AttributeTok{const} \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\DataTypeTok{float}\OperatorTok{\textgreater{}\&}\NormalTok{ frontShapeVerts }\OperatorTok{=} \OperatorTok{\{\});}
+\DataTypeTok{void}\NormalTok{ initMsdf}\OperatorTok{(}\AttributeTok{const}\NormalTok{ TextFont}\OperatorTok{\&}\NormalTok{ font}\OperatorTok{);} \DataTypeTok{bool}\NormalTok{ msdfReady}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;}
+\DataTypeTok{bool}\NormalTok{ recreate\_surface}\OperatorTok{();} \DataTypeTok{bool}\NormalTok{ surfaceLost}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;} \DataTypeTok{bool}\NormalTok{ deviceLost}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;}
+\DataTypeTok{uint32\_t}\NormalTok{ width}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;} \DataTypeTok{uint32\_t}\NormalTok{ height}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;} \DataTypeTok{void}\NormalTok{ notifyResized}\OperatorTok{();}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Renderer lifecycle}\label{renderer-lifecycle}
+
+Copy this from \texttt{Matrix\_Player/gui/src/player\_view.cc}: creation ≈L282, \texttt{initMsdf} ≈L920 and
+≈L976, surface handling ≈L11865--11970.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{onHostReady}, or the first \texttt{onSurfaceRecreated} after \texttt{init}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{renderer\_\ =\ std::make\_unique\textless{}Renderer\textgreater{}(host\_-\textgreater{}surfaceProvider(),\ host\_-\textgreater{}assetReader())}
+  \item
+    load the fonts
+  \item
+    \texttt{renderer\_-\textgreater{}initMsdf(font\_)}
+  \end{itemize}
+\item
+  \texttt{onSurfaceLost()}: set \texttt{haveSurface\_\ =\ false}. \textbf{Keep} the Renderer, and do not draw.
+\item
+  \texttt{onSurfaceRecreated()}: if \texttt{renderer\_-\textgreater{}recreate\_surface()} fails, reset the Renderer and rebuild it (step 1). Then set \texttt{haveSurface\_\ =\ true} and \texttt{dirty\_\ =\ true}.
+\item
+  \texttt{onHostResized()}: \texttt{renderer\_-\textgreater{}notifyResized()} and \texttt{dirty\_\ =\ true}.
+\item
+  If draw reports \texttt{deviceLost()}, rebuild as in step 3.
+\end{enumerate}
+
+\subsubsection{\texorpdfstring{Canvas (\texttt{core/draw/canvas.hh})}{Canvas (core/draw/canvas.hh)}}\label{canvas-coredrawcanvashh}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Canvas}\OperatorTok{(}\BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\DataTypeTok{float}\OperatorTok{\textgreater{}\&}\NormalTok{ curvesOut}\OperatorTok{,} \DataTypeTok{uint32\_t}\NormalTok{ w}\OperatorTok{,} \DataTypeTok{uint32\_t}\NormalTok{ h}\OperatorTok{,} \AttributeTok{const}\NormalTok{ Font}\OperatorTok{*}\NormalTok{ font}\OperatorTok{,}
+       \DataTypeTok{float}\NormalTok{ insetTop}\OperatorTok{,} \DataTypeTok{float}\NormalTok{ insetBottom}\OperatorTok{,} \DataTypeTok{float}\NormalTok{ insetLeft}\OperatorTok{,} \DataTypeTok{float}\NormalTok{ insetRight}\OperatorTok{);}
+\DataTypeTok{void}\NormalTok{ useMsdf}\OperatorTok{(}\AttributeTok{const}\NormalTok{ TextFont}\OperatorTok{*}\NormalTok{ font}\OperatorTok{,} \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\DataTypeTok{float}\OperatorTok{\textgreater{}*}\NormalTok{ quadOut}\OperatorTok{);}
+\DataTypeTok{void}\NormalTok{ useShapes}\OperatorTok{(}\BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\DataTypeTok{float}\OperatorTok{\textgreater{}*}\NormalTok{ out}\OperatorTok{);}
+\DataTypeTok{void}\NormalTok{ clear}\OperatorTok{(}\NormalTok{Color}\OperatorTok{);} \DataTypeTok{void}\NormalTok{ rect}\OperatorTok{(}\DataTypeTok{float}\NormalTok{ x}\OperatorTok{,}\DataTypeTok{float}\NormalTok{ y}\OperatorTok{,}\DataTypeTok{float}\NormalTok{ w}\OperatorTok{,}\DataTypeTok{float}\NormalTok{ h}\OperatorTok{,}\NormalTok{ Color}\OperatorTok{,} \DataTypeTok{float}\NormalTok{ radius }\OperatorTok{=} \DecValTok{0}\OperatorTok{);}
+\DataTypeTok{void}\NormalTok{ rectOutline}\OperatorTok{(...,} \DataTypeTok{float}\NormalTok{ radius}\OperatorTok{,} \DataTypeTok{float}\NormalTok{ thickness}\OperatorTok{);}
+\DataTypeTok{void}\NormalTok{ text}\OperatorTok{(}\BuiltInTok{std::}\NormalTok{string\_view}\OperatorTok{,} \DataTypeTok{float}\NormalTok{ x}\OperatorTok{,} \DataTypeTok{float}\NormalTok{ y}\OperatorTok{,} \DataTypeTok{float}\NormalTok{ size}\OperatorTok{,}\NormalTok{ Color}\OperatorTok{);}
+\DataTypeTok{void}\NormalTok{ textRight}\OperatorTok{(...);} \DataTypeTok{void}\NormalTok{ textCentered}\OperatorTok{(...);} \DataTypeTok{float}\NormalTok{ textWidth}\OperatorTok{(}\BuiltInTok{std::}\NormalTok{string\_view}\OperatorTok{,} \DataTypeTok{float}\NormalTok{ size}\OperatorTok{);}
+\DataTypeTok{void}\NormalTok{ segment}\OperatorTok{(}\NormalTok{x0}\OperatorTok{,}\NormalTok{y0}\OperatorTok{,}\NormalTok{x1}\OperatorTok{,}\NormalTok{y1}\OperatorTok{,}\NormalTok{thickness}\OperatorTok{,}\NormalTok{Color}\OperatorTok{);} \DataTypeTok{void}\NormalTok{ setClip}\OperatorTok{(...);} \DataTypeTok{void}\NormalTok{ clearClip}\OperatorTok{();}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{Color\{r,g,b,a\}} uses floats from 0 to 1.
+\item
+  \texttt{Rect\{x,y,w,h\}.contains(px,py)}.
+\item
+  Per frame, following \texttt{player\_view.cc} ≈L1316--1360:
+
+  \begin{enumerate}
+  \def\labelenumi{\arabic{enumi}.}
+  \tightlist
+  \item
+    Clear \texttt{frameCurves\_}, \texttt{frameShapes\_} and \texttt{msdfQuads\_}.
+  \item
+    Build \texttt{Canvas\ canvas(frameCurves\_,\ renderer\_-\textgreater{}width(),\ renderer\_-\textgreater{}height(),\ \&uiFont\_,\ 0,0,0,0)}.
+  \item
+    Call \texttt{canvas.useShapes(\&frameShapes\_)}, and \texttt{canvas.useMsdf(\&textFont\_,\ \&msdfQuads\_)}.
+  \item
+    Draw.
+  \item
+    Call \texttt{renderer\_-\textgreater{}draw(frameCurves\_,\ 0,\ \{\},\ \{\},\ msdfQuads\_,\ frameShapes\_)}.
+  \end{enumerate}
+\end{itemize}
+
+\subsubsection{\texorpdfstring{Fonts (\texttt{first\_party/vulkan\_font\_engine/core/})}{Fonts (first\_party/vulkan\_font\_engine/core/)}}\label{fonts-first_partyvulkan_font_enginecore}
+
+\textbf{Use the path Matrix\_Player ships, which is proven on a device.} It needs two font objects.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{\texttt{Font\ uiFont\_}} (\texttt{font.hh}, the curve font): this is the \texttt{Canvas} constructor\textquotesingle s \texttt{font} argument.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Load it with \texttt{uiFont\_.loadFromMemory(bytes.data(),\ bytes.size())}.
+  \item
+    Get the bytes with \texttt{host\_-\textgreater{}assetReader().read("fonts/NewCM10-Regular.otf",\ bytes)}.
+  \item
+    Reference: \texttt{player\_view.cc} ≈L438.
+  \end{itemize}
+\item
+  \textbf{\texttt{RasterFont\ textFont\_}} (\texttt{raster\_font.hh}, the \texttt{TextFont} used for all text quads).
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Reference: \texttt{player\_view.cc} ≈L450--458.
+  \item
+    Load it with \texttt{textFont\_.open(reader,\ "fonts/NewCM10-Regular.otf")}.
+  \item
+    Then call \texttt{textFont\_.addStyle(reader,\ "fonts/NewCMMono10-Regular.otf",\ FontStyle::Math)}. Matrix\_Player reuses the Math slot for monospaced digits, and the clock does the same: digits are drawn with \texttt{textStyled(...,\ FontStyle::Math)}.
+  \item
+    Then call \texttt{renderer\_-\textgreater{}initMsdf(textFont\_)}, and per frame \texttt{canvas.useMsdf(\&textFont\_,\ \&msdfQuads\_)}, guarded by \texttt{textFont\_.valid()}.
+  \end{itemize}
+\item
+  \textbf{Glyph misses.} \texttt{RasterFont} bakes glyphs per size on demand, and it is one frame late.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    At the \textbf{top} of \texttt{draw()} (before building any quad): if \texttt{textFont\_.hasMisses()\ \&\&\ textFont\_.bakeMisses()\ \textgreater{}\ 0}, call \texttt{renderer\_-\textgreater{}initMsdf(textFont\_)}.
+  \item
+    After the frame, if \texttt{textFont\_.hasMisses()}, set \texttt{dirty\_\ =\ true} so the next frame shows the glyphs.
+  \item
+    Reference: \texttt{bakeGlyphMisses()} ≈L970--1000 and \texttt{drawFrame()} ≈L1300.
+  \item
+    Matrix\_Player also runs a GPU \texttt{glyphBaker\_} (\texttt{runGlyphBaker}). Start without it. If text renders blank after \texttt{initMsdf}, port \texttt{runGlyphBaker} from \texttt{player\_view.cc} and record the change as an ADR.
+  \end{itemize}
+\item
+  \texttt{msdf.hh} \texttt{MsdfFont::generate(...)} is an older alternative. \textbf{Do not use it.}
+\end{enumerate}
+
+The two faces are fixed by ADR-008: \texttt{fonts/NewCM10-Regular.otf} and \texttt{fonts/NewCMMono10-Regular.otf}.
+Use \texttt{host\_-\textgreater{}assetReader()} for APK assets. Matrix\_Player uses \texttt{dataReader()} because its fonts
+can come from disk.
+
+\texttt{Canvas::clear()} draws a vector rect rather than clearing the framebuffer. The render pass
+already clears to black. For the \texttt{\#0A0A0A} background, draw one \texttt{rect} over the full screen
+as the first shape, or accept black (\texttt{\#000000}), which matches the theme closely enough. If
+you choose black, change \texttt{clock\_bg} to \texttt{\#FF000000} in the same change so the start-up flash
+matches.
+
+\subsubsection{Sizing}\label{sizing}
+
+\texttt{type\_scale.hh} / app\_shell\textquotesingle s \texttt{ui\_metrics.hh}:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{UiMetrics\ computeUiMetrics(float\ shortSidePx,\ float\ minReadablePx)}, with \texttt{kMinReadableTextSizePx} from \texttt{ui\_min\_text\_size.gen.h}.
+\item
+  It gives \texttt{metrics.text.\{caption,secondary,body,title,header\}} and \texttt{metrics.space()}.
+\end{itemize}
+
+\subsection{\texorpdfstring{audio\_engine: \texttt{framework/audio\_engine/}}{audio\_engine: framework/audio\_engine/}}\label{audio_engine-frameworkaudio_engine}
+
+\begin{quote}
+Its \texttt{README.md} is stale. \texttt{CLAUDE.md} is authoritative.
+\end{quote}
+
+\subsubsection{CMake}\label{cmake-2}
+
+\texttt{add\_subdirectory(framework/audio\_engine)}.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Target & Notes \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{ae\_core} & INTERFACE, headers in \texttt{core/include} → \texttt{\#include\ "core/audio\_sink.h"} \\
+\texttt{ae\_usb}, \texttt{usb1} & always defined (built, not linked by us) \\
+\texttt{ae\_flac} & when \texttt{AUDIO\_ENGINE\_BUILD\_DECODERS=ON} and the \texttt{third\_party/flac} submodule is present \\
+\texttt{ae\_mp3} & needs \texttt{python3\ initialize\_files.py} first, otherwise it is \textbf{silently absent} \\
+\texttt{ae\_aaudio} & Android: the upstream sink. \textbf{Not used}, because it has no usage setting (ADR-007) \\
+\end{longtable}
+}
+
+\texttt{ae::Engine} (\texttt{core/src/engine.cpp}) and the C ABI are not CMake targets. Do not use them.
+
+\subsubsection{Interfaces}\label{interfaces}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{// core/include/core/audio\_format.h}
+\KeywordTok{struct}\NormalTok{ AudioFormat }\OperatorTok{\{} \DataTypeTok{int}\NormalTok{ sampleRate}\OperatorTok{,}\NormalTok{ channels}\OperatorTok{,}\NormalTok{ bitDepth}\OperatorTok{,}\NormalTok{ subslotBytes}\OperatorTok{;} \DataTypeTok{bool}\NormalTok{ isFloat}\OperatorTok{,}\NormalTok{ isDsd}\OperatorTok{;}
+                     \DataTypeTok{int}\NormalTok{ frameBytes}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;} \DataTypeTok{bool}\NormalTok{ valid}\OperatorTok{()} \AttributeTok{const}\OperatorTok{;} \OperatorTok{\};}
+\CommentTok{// core/include/core/audio\_sink.h   (namespace ae)}
+\KeywordTok{class}\NormalTok{ AudioSink }\OperatorTok{\{} \KeywordTok{public}\OperatorTok{:}
+  \KeywordTok{virtual} \DataTypeTok{bool}\NormalTok{ configure}\OperatorTok{(}\AttributeTok{const}\NormalTok{ AudioFormat}\OperatorTok{\&}\NormalTok{ fmt}\OperatorTok{)} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+  \KeywordTok{virtual} \DataTypeTok{bool}\NormalTok{ start}\OperatorTok{()} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+  \KeywordTok{virtual} \DataTypeTok{int}\NormalTok{  write}\OperatorTok{(}\AttributeTok{const} \DataTypeTok{uint8\_t}\OperatorTok{*}\NormalTok{ data}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ len}\OperatorTok{)} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}   \CommentTok{// bytes; blocking}
+  \KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ stop}\OperatorTok{()} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+  \KeywordTok{virtual}\NormalTok{ AudioFormat activeFormat}\OperatorTok{()} \AttributeTok{const} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+  \KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ pause}\OperatorTok{()} \OperatorTok{\{\}} \KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ resume}\OperatorTok{()} \OperatorTok{\{\}} \KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ flush}\OperatorTok{()} \OperatorTok{\{\}}
+  \KeywordTok{virtual} \DataTypeTok{int}\NormalTok{ pendingPlaybackMs}\OperatorTok{()} \AttributeTok{const} \OperatorTok{\{} \ControlFlowTok{return} \DecValTok{0}\OperatorTok{;} \OperatorTok{\}}
+  \KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ setVolume}\OperatorTok{(}\DataTypeTok{float}\OperatorTok{)} \OperatorTok{\{\}} \KeywordTok{virtual} \DataTypeTok{void}\NormalTok{ setVolumeMode}\OperatorTok{(}\DataTypeTok{int}\OperatorTok{)} \OperatorTok{\{\}}
+  \KeywordTok{virtual} \DataTypeTok{bool}\NormalTok{ hasHardwareVolume}\OperatorTok{()} \AttributeTok{const} \OperatorTok{\{} \ControlFlowTok{return} \KeywordTok{false}\OperatorTok{;} \OperatorTok{\}} \OperatorTok{\};}
+\CommentTok{// core/include/core/decoder.hpp   (namespace ae)}
+\KeywordTok{class}\NormalTok{ Decoder }\OperatorTok{\{} \DataTypeTok{bool}\NormalTok{ open}\OperatorTok{(}\DataTypeTok{int}\NormalTok{ fd}\OperatorTok{,} \DataTypeTok{int64\_t}\NormalTok{ offset}\OperatorTok{,} \DataTypeTok{int64\_t}\NormalTok{ length }\CommentTok{/* {-}1 = whole */}\OperatorTok{);}
+\NormalTok{  AudioFormat format}\OperatorTok{();} \DataTypeTok{int}\NormalTok{ read}\OperatorTok{(}\DataTypeTok{uint8\_t}\OperatorTok{*}\NormalTok{ out}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ maxLen}\OperatorTok{);} \CommentTok{/* \textgreater{}0 bytes, 0 again, {-}1 EOS, \textless{}{-}1 err */}
+  \DataTypeTok{int64\_t}\NormalTok{ durationMs}\OperatorTok{();} \DataTypeTok{bool}\NormalTok{ seekMs}\OperatorTok{(}\DataTypeTok{int64\_t}\OperatorTok{);} \DataTypeTok{void}\NormalTok{ close}\OperatorTok{();} \OperatorTok{\};}
+\CommentTok{// backends/flac/flac\_decoder.h → ae::FlacDecoder ; backends/mp3/mp3\_decoder.h → ae::Mp3Decoder}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{ae::FlacDecoder} and \texttt{ae::Mp3Decoder} can output 24-bit or float, depending on the file. Check \texttt{format()} and convert to int16 in \texttt{FileSource}.
+\item
+  Pattern to copy for the sink: \texttt{backends/aaudio/aaudio\_sink.\{h,cpp\}}.
+\item
+  Pattern for picking a decoder by magic bytes: \texttt{make\_decoder()} in \texttt{api/src/audio\_engine.cpp}.
+\end{itemize}
+
+\subsection{\texorpdfstring{archive\_engine (M2): \texttt{framework/archive\_engine/}}{archive\_engine (M2): framework/archive\_engine/}}\label{archive_engine-m2-frameworkarchive_engine}
+
+\subsubsection{CMake}\label{cmake-3}
+
+These cache variables must be FORCE-set before \texttt{add\_subdirectory(framework/archive\_engine/core)}:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{ARC\_BUILD\_ARCHIVE\ OFF}: otherwise it \textbf{downloads libarchive} at configure time.
+\item
+  \texttt{ARC\_BUILD\_NET\ OFF}
+\item
+  \texttt{ARC\_BUILD\_TAG\ OFF}
+\item
+  \texttt{ARC\_BUILD\_FS\ ON}
+\end{itemize}
+
+The result is the target \texttt{arc\_fs} (plus \texttt{arc\_util}).
+
+\subsubsection{API}\label{api}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\PreprocessorTok{\#include }\ImportTok{"arc/fs/paths.hh"}\PreprocessorTok{   }\CommentTok{// struct PlatformDirs \{ std::string privateDir, externalRoot; \};}
+                             \CommentTok{// void setPlatformDirs(PlatformDirs); std::string join(...), parent(...), filename(...)}
+\PreprocessorTok{\#include }\ImportTok{"arc/fs/volume.hh"}\PreprocessorTok{  }\CommentTok{// void setAllFilesAccess(bool); bool hasAllFilesAccess();}
+\PreprocessorTok{\#include }\ImportTok{"arc/fs/walk.hh"}\PreprocessorTok{    }\CommentTok{// struct Entry \{ std::string path; int64\_t size, mtime; bool isDir; \};}
+                             \CommentTok{// Result\textless{}std::vector\textless{}Entry\textgreater{}\textgreater{} listDir(const std::string\& path);}
+\PreprocessorTok{\#include }\ImportTok{"arc/result.hh"}\PreprocessorTok{     }\CommentTok{// r.ok(), r.value(), r.error().message}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item
+  Call \texttt{setPlatformDirs} first.
+\item
+  \textbf{Do not} call \texttt{ensureLayout(...,\ All)}: it creates folders in shared storage.
+\item
+  The MediaStore index (\texttt{MediaIndex.java}) is not used, so no Java from archive\_engine is added to Gradle.
+\end{itemize}
+
+\end{document}

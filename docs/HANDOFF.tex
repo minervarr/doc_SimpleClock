@@ -1,0 +1,124 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Handoff (2026-12-04)}\label{handoff-2026-12-04}
+
+Read CLAUDE.md first, then this file. Everything below is recorded elsewhere too; this is the index.
+
+\subsection{Done and committed}\label{done-and-committed}
+
+\begin{itemize}
+\tightlist
+\item
+  M0, M1, M2 per \texttt{docs/ROADMAP.md} (device boxes unticked, see "Blocked on device" there).
+\item
+  ADR-020: product flavors \texttt{generic} (\texttt{io.nava.simpleclock}) and \texttt{samsung} (\texttt{com.sec.android.app.clockpackage}).
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Build: \texttt{cd\ android\ \&\&\ sh\ gradlew\ assembleGenericDebug\ assembleSamsungDebug\ -\/-no-daemon}
+  \item
+    Verified: both APKs build, correct package, 14 shaders, 2 fonts, \texttt{libsimple\_clock.so} present.
+  \item
+    NOT verified: install or run of either flavor on a device.
+  \end{itemize}
+\end{itemize}
+
+\subsection{Open work, in priority order}\label{open-work-in-priority-order}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{ADR-015 hard stop (needs the user\textquotesingle s decision first).} On the API 37 emulator the alarm\textquotesingle s activity PendingIntent is blocked (background activity launch denied), so a killed app never rings. Options, all outside ADR-002/004:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    receiver + foreground service (what Samsung Clock does, per \texttt{clockSamsungReversed/analysis/REPORT.md} §TL;DR 3 and \texttt{reconstruction/} which has a working AlarmReceiver/AlarmService/full-screen-notification build);
+  \item
+    full-screen-intent notification;
+  \item
+    SYSTEM\_ALERT\_WINDOW.
+    A narrow option: apply it only to the \texttt{samsung} flavor through a \texttt{src/samsung} overlay. The user must pick; then supersede ADR-002/005 with a new ADR.
+  \end{itemize}
+\item
+  \textbf{Samsung flavor intents} (ROADMAP Backlog): \texttt{SET\_ALARM}, \texttt{SHOW\_ALARMS} filters via a \texttt{src/samsung} manifest overlay, so assistants use this app instead of Samsung Clock.
+\item
+  \textbf{Device checks} (ROADMAP "Blocked on device", TESTING.md checklist): install \texttt{samsung} on an SM-S918B-class phone after \texttt{adb\ uninstall\ com.sec.android.app.clockpackage}; confirm the status-bar alarm icon appears (per \texttt{clockSamsungReversed/analysis/DEVICE\_HANDOFF.md} §2, which saw it on the earlier reconstruction).
+\item
+  Other Backlog lines in ROADMAP.md (reboot re-arm receiver, vibration, etc.).
+\end{enumerate}
+
+\subsection{Not possible (do not retry)}\label{not-possible-do-not-retry}
+
+\begin{itemize}
+\tightlist
+\item
+  Live launcher icon on One UI: needs Samsung\textquotesingle s platform signature (\texttt{DEVICE\_HANDOFF.md} §1).
+\end{itemize}
+
+\subsection{Reference material}\label{reference-material}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{/home/nerio/code/minervarr/clockSamsungReversed/}: \texttt{analysis/REPORT.md}, \texttt{analysis/DEVICE\_HANDOFF.md}, \texttt{reconstruction/} (flavor + receiver/service reference), \texttt{originalAPK/}.
+\end{itemize}
+
+\end{document}

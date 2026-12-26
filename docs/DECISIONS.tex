@@ -1,0 +1,860 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Decisions (ADRs)}\label{decisions-adrs}
+
+These are decided. Do not ask the user to reconsider them. To change one, add a new ADR that
+supersedes it and give the reason. New decisions taken during implementation go at the
+bottom, numbered from 015 upward.
+
+Format: \textbf{Decision}, then \emph{Why}, then \emph{Consequences}.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsubsection{ADR-001: Identity}\label{adr-001-identity}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Package and applicationId \texttt{io.nava.simpleclock}; launcher label "Clock".
+  \item
+    Native library and CMake target \texttt{simple\_clock}. This is also the \texttt{android.app.lib\_name} and the \texttt{System.loadLibrary} argument.
+  \item
+    app\_shell log tag \texttt{simple\_clock}; \texttt{android\_main} log tag \texttt{ClockMain}.
+  \end{itemize}
+\item
+  \emph{Why:} follows the sibling projects (\texttt{io.nava.videoplayer}, \texttt{io.nava.matrixplayer}). The repo name is simpleClock.
+\item
+  \emph{Consequences:} the three library names must match. A mismatch shows up as a black screen or an \texttt{UnsatisfiedLinkError}.
+\end{itemize}
+
+\subsubsection{ADR-002: One activity, MainActivity, with Java only through JNI}\label{adr-002-one-activity-mainactivity-with-java-only-through-jni}
+
+\emph{(Amended by ADR-021: still one ACTIVITY; a receiver and a service were added.)}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    The app has exactly one Android component: \texttt{io.nava.simpleclock.MainActivity\ extends\ io.nava.appshell.AppShellActivity} (which is a NativeActivity).
+  \item
+    Its whole body is \texttt{static\ \{\ System.loadLibrary("simple\_clock");\ \}} plus an \texttt{onNewIntent} override that calls \texttt{setIntent(intent)}.
+  \item
+    There are no services, BroadcastReceivers, ContentProviders or other activities.
+  \item
+    Every other Android API is called from C++ through JNI in \texttt{platform/android/}.
+  \end{itemize}
+\item
+  \emph{Why:} the user\textquotesingle s requirement. \texttt{onNewIntent} is needed because \texttt{AppShellActivity} does not override it, so with \texttt{singleTask} a second alarm intent would never become visible to \texttt{getIntent()}.
+\item
+  \emph{Consequences:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Background work is impossible except through AlarmManager launching the activity itself.
+  \item
+    See ADR-003 and ADR-005.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{ADR-003: Scheduling with AlarmManager.setAlarmClock and an activity PendingIntent}\label{adr-003-scheduling-with-alarmmanagersetalarmclock-and-an-activity-pendingintent}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Use \texttt{AlarmManager.setAlarmClock(new\ AlarmClockInfo(triggerMs,\ showIntent),\ operation)}.
+
+    \begin{itemize}
+    \tightlist
+    \item
+      \texttt{operation\ =\ PendingIntent.getActivity(ctx,\ 0,\ intent(MainActivity)\ +\ string\ extra\ "clock\_fire"\ =\ trigger\ epoch\ ms,\ FLAG\_UPDATE\_CURRENT\ \textbar{}\ FLAG\_IMMUTABLE)}
+    \item
+      \texttt{showIntent} is the same intent without the extra (requestCode 1).
+    \end{itemize}
+  \item
+    Exactly \textbf{one} OS alarm exists at a time: the earliest next fire across all enabled alarms and the pending snooze, as computed in core.
+  \item
+    Every change reschedules (same requestCode = replace). With nothing enabled, the alarm is cancelled.
+  \end{itemize}
+\item
+  \emph{Why:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{setAlarmClock} is exempt from Doze and is the API intended for alarm clocks.
+  \item
+    The system shows the alarm icon and next alarm in the status bar and lock screen.
+  \item
+    An activity PendingIntent needs no receiver (ADR-002).
+  \item
+    One OS alarm keeps the OS state trivially consistent with ours.
+  \end{itemize}
+\item
+  \emph{Consequences:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    On fire, the app must work out \emph{which} alarms are due from its own list (\texttt{dueAlarms}).
+  \item
+    The extra only says "it is time T".
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{ADR-004: Permissions}\label{adr-004-permissions}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    M1: \texttt{USE\_EXACT\_ALARM}, plus \texttt{SCHEDULE\_EXACT\_ALARM} with \texttt{android:maxSdkVersion="32"}.
+  \item
+    M2 adds \texttt{MANAGE\_EXTERNAL\_STORAGE}.
+  \item
+    Nothing else: no notifications, no foreground service, no wake lock, no vibrate.
+  \end{itemize}
+\item
+  \emph{Why:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{USE\_EXACT\_ALARM} (API 33+) is granted at install for alarm-clock apps.
+  \item
+    On API 31--32, \texttt{SCHEDULE\_EXACT\_ALARM} is granted by default but can be revoked, which is why \texttt{canScheduleExactAlarms()} is checked and the settings screen offered.
+  \item
+    Below 31 no permission is needed.
+  \item
+    Sideload-only, so Play policy does not apply.
+  \end{itemize}
+\item
+  \emph{Consequences:} the exact-alarm banner on the main screen (UI.md).
+\end{itemize}
+
+\subsubsection{ADR-005: Reboot loses alarms; launching from the alarm is a must-verify risk}\label{adr-005-reboot-loses-alarms-launching-from-the-alarm-is-a-must-verify-risk}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    No BOOT\_COMPLETED receiver, because ADR-002 forbids it.
+  \item
+    Alarms are rescheduled on every app start and foreground, and the main screen states "Open Clock once after a reboot to re-arm alarms".
+  \item
+    Force-stop also clears alarms (an OS rule).
+  \end{itemize}
+\item
+  \emph{Why:} this is the only way to honour "MainActivity and nothing more".
+\item
+  \textbf{Risk:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Android 10+ restricts background activity starts.
+  \item
+    Alarm-clock PendingIntents delivered by AlarmManager are expected to be allowed (the alarm-clock exemption), but this must be \textbf{proven on a device} in M1.7.
+  \item
+    If the activity does not appear when the alarm fires (screen off, app killed, Android 14+), that is a \textbf{hard stop}:
+
+    \begin{enumerate}
+    \def\labelenumi{\arabic{enumi}.}
+    \tightlist
+    \item
+      Record the device and Android version and the logcat lines here as ADR-015.
+    \item
+      Report to the user.
+    \item
+      Do not add a receiver, a full-screen-intent notification or a service without them.
+    \end{enumerate}
+  \end{itemize}
+\item
+  \emph{Consequences:} the TESTING.md device checklist has explicit lines for this.
+\end{itemize}
+
+\subsubsection{ADR-006: SDK levels, ABIs and build type}\label{adr-006-sdk-levels-abis-and-build-type}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    minSdk \textbf{28}, compileSdk 36, targetSdk 36.
+  \item
+    NDK \texttt{29.0.14206865}, CMake 3.22.1, AGP 9.2.0, Gradle 9.5.0, Groovy DSL.
+  \item
+    ABIs \texttt{arm64-v8a} and \texttt{armeabi-v7a} as split APKs, with no universal APK.
+  \item
+    Native code is always built \texttt{-DCMAKE\_BUILD\_TYPE=Release}.
+  \end{itemize}
+\item
+  \emph{Why:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{AAUDIO\_USAGE\_ALARM} and \texttt{setContentType} need API 28.
+  \item
+    The other versions match the sibling projects and the toolchain installed on this machine.
+  \item
+    Release native code avoids the Debug-only desktop test blocks inside the framework.
+  \end{itemize}
+\item
+  \emph{Consequences:} to test x86\_64 on an emulator, add the ABI locally. Do not commit it unless needed.
+\end{itemize}
+
+\subsubsection{ADR-007: Audio through an app-owned AlarmSink}\label{adr-007-audio-through-an-app-owned-alarmsink}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{platform/android/alarm\_sink.cc} implements \texttt{ae::AudioSink} (\texttt{framework/audio\_engine/core/include/core/audio\_sink.h}) over AAudio.
+
+    \begin{itemize}
+    \tightlist
+    \item
+      Its shape comes from \texttt{backends/aaudio/aaudio\_sink.cpp}.
+    \item
+      It adds \texttt{AAUDIO\_USAGE\_ALARM} and \texttt{AAUDIO\_CONTENT\_TYPE\_SONIFICATION}.
+    \end{itemize}
+  \item
+    A \texttt{Ringer} thread feeds it.
+  \item
+    M1\textquotesingle s sound is a tone synthesized in core (\texttt{renderTone}); no audio asset ships.
+  \item
+    \texttt{ae::Engine} is not used.
+  \end{itemize}
+\item
+  \emph{Why:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{ae::AAudioSink} never sets a usage, so it would play on the media stream, which users often keep muted at night.
+  \item
+    \texttt{ae::Engine} and its C ABI are not exported as CMake targets.
+  \item
+    Generating the tone in core is testable and avoids an asset pipeline.
+  \end{itemize}
+\item
+  \emph{Consequences:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Moving usage into audio\_engine is a Backlog item.
+  \item
+    M1 links only \texttt{ae\_core} (headers) plus the NDK \texttt{aaudio} library, with \texttt{AUDIO\_ENGINE\_BUILD\_DECODERS\ OFF}.
+  \item
+    \texttt{ae\_usb}/\texttt{usb1} still build, because audio\_engine\textquotesingle s root CMakeLists always defines them. That is harmless; they are simply not linked.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{ADR-008: The UI is plain Canvas with its own small widgets}\label{adr-008-the-ui-is-plain-canvas-with-its-own-small-widgets}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Draw with \texttt{vk\_canvas}\textquotesingle s \texttt{Canvas} (rects, rounded rects, MSDF text).
+  \item
+    Hit-testing lives in \texttt{gui/src/widgets.*}, not in the \texttt{vk\_canvas\_ui} toolkit.
+  \item
+    Portrait, dark (\texttt{\#0A0A0A} background), 24-hour clock, no waiting animations.
+  \item
+    Fonts come from the \texttt{assets/fonts} submodule through an allowlist copy of \texttt{newcomputermodern/NewCM10-Regular.otf} (text) and \texttt{newcomputermodern/NewCMMono10-Regular.otf} (digits) into \texttt{assets/fonts/} in the APK.
+  \item
+    \texttt{android/generated/ui\_min\_text\_size.gen.h} is a stand-in that sets 18.0f.
+  \end{itemize}
+\item
+  \emph{Why:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Four screens with a few buttons do not justify an immediate-mode toolkit and its state store.
+  \item
+    Monospaced digits stop the clock from jittering.
+  \item
+    The allowlist copy keeps the APK small (the fonts submodule is about 123 MiB).
+  \end{itemize}
+\item
+  \emph{Consequences:} if a face is added, add it to the copy list in the same change, or text renders blank.
+\end{itemize}
+
+\subsubsection{ADR-009: Persistence in plain text files in private storage}\label{adr-009-persistence-in-plain-text-files-in-private-storage}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{alarms.txt} and \texttt{snooze.txt} live in \texttt{app\_paths::stateDir()} (= \texttt{internalDataPath/}).
+  \item
+    The format is versioned (\texttt{simpleclock-alarms\ v1}, see ARCHITECTURE.md).
+  \item
+    Writes go to a \texttt{.tmp} file, then \texttt{rename}.
+  \item
+    A parse failure loads an empty list, logs it, and keeps the bad file as \texttt{alarms.txt.bad}.
+  \end{itemize}
+\item
+  \emph{Why:} there are only a handful of records, so no database is needed; the files are human-readable in \texttt{adb\ shell\ run-as}; and the rename is atomic on ext4.
+\item
+  \emph{Consequences:} the \texttt{sound} field exists from v1, so M2 needs no format bump.
+\end{itemize}
+
+\subsubsection{ADR-010: Local time is injected into core}\label{adr-010-local-time-is-injected-into-core}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:} core computes with epoch milliseconds and a \texttt{TimeConv\ \{\ toEpochMs(LocalTime),\ toLocal(ms)\ \}}. The production implementation uses \texttt{mktime} with \texttt{tm\_isdst=-1} and \texttt{localtime\_r}.
+\item
+  \emph{Why:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Tests can switch \texttt{TZ} to exercise DST.
+  \item
+    bionic\textquotesingle s \texttt{localtime\_r} follows the system time zone.
+  \end{itemize}
+\item
+  \emph{Consequences:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    DST rule: a wall time that does not exist fires at the first valid minute after it.
+  \item
+    A wall time that occurs twice fires once, at its first occurrence.
+  \item
+    A time-zone change while an alarm is scheduled is handled by rescheduling on every foreground. This is a known gap if the app is never opened; record it in TESTING.md as a limitation.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{ADR-011: M2 file access with All-files access and an in-app browser}\label{adr-011-m2-file-access-with-all-files-access-and-an-in-app-browser}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{MANAGE\_EXTERNAL\_STORAGE} is requested only when the user opens "Choose sound", through \texttt{request\_all\_files\_access(app)}.
+  \item
+    \texttt{AndroidHost} is always created with \texttt{requestAllFilesAccess=false}.
+  \item
+    The in-app browser uses \texttt{arc::fs::listDir}. It is rooted at the external storage root and starts in \texttt{Music/}.
+  \item
+    It shows directories plus \texttt{.flac}/\texttt{.mp3} files.
+  \item
+    Decoders are \texttt{ae::FlacDecoder} and \texttt{ae::Mp3Decoder}, chosen by magic bytes.
+  \item
+    A linear resampler in core is inserted if AAudio grants a different rate.
+  \item
+    The file loops until Dismiss or the timeout.
+  \end{itemize}
+\item
+  \emph{Why:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    There is no SAF anywhere in the framework (\texttt{Host::pickDirectory} is a stub), and a SAF picker would need \texttt{onActivityResult} Java plumbing.
+  \item
+    All-files access is what the sibling apps use (sideload-only).
+  \item
+    The archive\_engine fs module is exactly what a browser needs.
+  \end{itemize}
+\item
+  \emph{Consequences:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Permission is checked again at ring time, and the app falls back to the tone if it is missing (ADR-007, rule 4 in CLAUDE.md).
+  \item
+    \texttt{ARC\_BUILD\_ARCHIVE} must be OFF, otherwise it downloads libarchive.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{ADR-012: Behaviour constants}\label{adr-012-behaviour-constants}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Snooze 5 min; ring auto-stop after 10 min (counts as Dismiss).
+  \item
+    Tick timer 1000 ms, only while foregrounded (app\_shell has a single timerfd, so the ring timeout is checked inside the same tick).
+  \item
+    Keep the screen on while ringing through \texttt{Host::setKeepAwake(true)}.
+  \item
+    After Dismiss or Snooze of a ring that launched the activity, call \texttt{moveTaskToBack(true)} so the user returns to the lock or home screen.
+  \end{itemize}
+\item
+  \emph{Why:} these are common alarm-clock defaults; there is no settings screen in scope.
+\item
+  \emph{Consequences:} they are defined as constants in core (\texttt{kSnoozeMs}, \texttt{kRingTimeoutMs}), and are trivially changeable later.
+\end{itemize}
+
+\subsubsection{ADR-013: Git through git\_wrapper}\label{adr-013-git-through-git_wrapper}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Commits and pushes use \texttt{git\_wrapper\ commit\textbar{}push\textbar{}save}.
+  \item
+    Plain git is allowed only for read-only inspection (\texttt{status}, \texttt{diff}, \texttt{log}) and for \texttt{submodule\ add/update/init}, because the wrapper has no verbs for these.
+  \item
+    Commit after every roadmap step.
+  \item
+    Push only when the user asks.
+  \end{itemize}
+\item
+  \emph{Why:} the user\textquotesingle s global rule. The wrapper forces the nava identity and strips trailers.
+\item
+  \emph{Consequences:} commit messages carry no \texttt{Co-Authored-By} lines (the wrapper strips them anyway).
+\end{itemize}
+
+\subsubsection{ADR-014: Tests are plain assert executables, and desktop-only}\label{adr-014-tests-are-plain-assert-executables-and-desktop-only}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Each core module gets \texttt{tests/\textless{}module\textgreater{}\_test.cc}, with \texttt{\#undef\ NDEBUG} and \texttt{assert}.
+  \item
+    They are built only when \texttt{CMAKE\_BUILD\_TYPE=Debug} by the root \texttt{CMakeLists.txt}, and registered with \texttt{add\_test}.
+  \item
+    No gtest, no ctest fixtures, nothing from the NDK or Vulkan.
+  \item
+    Android behaviour is verified by the device checklists in TESTING.md.
+  \end{itemize}
+\item
+  \emph{Why:} this is the sibling-project convention; the tests run in about a second with no dependencies.
+\item
+  \emph{Consequences:} logic that needs testing must live in core (rule 1 in CLAUDE.md).
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Decisions taken during implementation}\label{decisions-taken-during-implementation}
+
+(Agent: add ADR-015 and later here, in the same format.)
+
+\subsubsection{ADR-015: ADR-005 device result: the activity is NOT launched when the alarm fires (hard stop)}\label{adr-015-adr-005-device-result-the-activity-is-not-launched-when-the-alarm-fires-hard-stop}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Result (2026-12-04): FAIL.}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{Device:} Android emulator (AVD \texttt{simpleclock\_test}, Pixel 6 profile, x86\_64, image \texttt{android-37.2\ google\_apis\_ps16k}), Android 17, API 37. The physical phone was unreachable.
+  \item
+    \textbf{Steps:}
+
+    \begin{enumerate}
+    \def\labelenumi{\arabic{enumi}.}
+    \tightlist
+    \item
+      Install the debug APK.
+    \item
+      Add a one-time alarm 2 min ahead through the UI. \texttt{dumpsys\ alarm} then showed it armed: \texttt{RTC\_WAKEUP\ …\ tag=*walarm*:io.nava.simpleclock.FIRE\ …\ exactAllowReason=policy\_permission}, with an \texttt{Alarm\ clock:} entry and \texttt{operation=…startActivity}.
+    \item
+      Press Home, then \texttt{am\ kill\ io.nava.simpleclock} (the process was confirmed gone).
+    \item
+      Press Power (the screen was \texttt{Asleep}).
+    \end{enumerate}
+  \item
+    \textbf{At 13:14:00.002, system\_server logged:}
+
+\begin{verbatim}
+E ActivityTaskManager: Background activity launch blocked! goo.gle/android-bal [callingPackage: io.nava.simpleclock; callingPackageTargetSdk: 36; … callingUidProcState: NONEXISTENT; … intent: Intent { act=io.nava.simpleclock.FIRE flg=0x30000000 xflg=0x4 cmp=io.nava.simpleclock/.MainActivity (has extras) }; … balAllowedByPiCreator: BSP.NONE; resultIfPiCreatorAllowsBal: BAL_BLOCK; … realCallingPackage: android.uid.system:1000; … realCallingUidProcState: PERSISTENT; … balAllowedByPiSender: BSP.NONE; resultIfPiSenderAllowsBal: BAL_BLOCK; realCallerStartMode: MODE_BACKGROUND_ACTIVITY_START_DENIED]
+I ActivityTaskManager: } of invisible launch ActivityRecord{… io.nava.simpleclock/.MainActivity t-1}
+I ActivityTaskManager: START u0 {act=io.nava.simpleclock.FIRE …} with LAUNCH_SINGLE_TASK from uid 10230 (io.nava.simpleclock) (realCallingUid=1000) (BAL_BLOCK) result code=3
+\end{verbatim}
+  \item
+    \textbf{After the fire:} no \texttt{io.nava.simpleclock} process, the screen still \texttt{Asleep}, no \texttt{ClockMain} line, and no sound.
+  \end{itemize}
+\item
+  \textbf{Meaning:} the alarm-clock exemption assumed in ADR-005 does not apply on API 37. AlarmManager sends the PendingIntent with background starts denied (\texttt{realCallerStartMode:\ …DENIED}), and the app has no privilege that would allow the start (\texttt{resultIfPiCreatorAllowsBal:\ BAL\_BLOCK}).
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{Inferred, not tested:} \texttt{ActivityOptions} opt-ins on the PendingIntent would therefore not help.
+  \item
+    \emph{Inferred, not tested:} the supported routes are a full-screen-intent notification (a notification permission, and in practice a receiver) or SYSTEM\_ALERT\_WINDOW. Both are outside ADR-002 and ADR-004.
+  \end{itemize}
+\item
+  \textbf{Not yet tested:} a physical phone; the app in the background but not killed; the screen on and unlocked. The killed + locked case alone is the ADR-005 failure condition.
+\item
+  \textbf{Addendum (2026-12-04, same emulator), the "not yet tested" cases:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{App in the foreground, screen on:} PASS. A one-time alarm fired at 13:31:00.005: \texttt{RING\ ids={[}2{]}\ launchedByAlarm=0}, the Ring screen showed, and \texttt{dumpsys\ audio} listed an AAudio player \texttt{usage=USAGE\_ALARM\ …\ state:started\ sampleRate=48000}. (The tone itself was not heard: an emulator, so the audibility and the alarm-volume check are still open.)
+  \item
+    \textbf{Snooze:} PASS. Tapping Snooze logged \texttt{next\ fire\ 13:41\ (snooze)}, wrote \texttt{snooze.txt}, and \texttt{dumpsys\ alarm} showed the 13:41 entry.
+  \item
+    \textbf{App backgrounded (Home), process still alive (pid 15588):} FAIL. The snooze fire at 13:41:00.518 was refused with \texttt{Background\ activity\ launch\ blocked}, so there was no ring. This means the failure is \textbf{not limited to a killed app}: on API 37 the PendingIntent activity launch works only while the app is visible.
+  \end{itemize}
+\item
+  \textbf{Physical device (2026-12-04): CONFIRMED, both flavors.}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{Device:} Samsung SM-S918B (Galaxy S23 Ultra), Android 16, API 36, One UI, wireless adb. Samsung Clock was not installed on it.
+  \item
+    \textbf{generic} (\texttt{io.nava.simpleclock}): one-time alarm armed for 16:16 (\texttt{dumpsys\ alarm} showed the \texttt{FIRE} entry), app sent Home, screen off. At 16:16:00.022: \texttt{Background\ activity\ launch\ blocked!\ …\ callingPackage:\ io.nava.simpleclock\ …\ callingUidProcState:\ CACHED\_ACTIVITY\ …\ (BAL\_BLOCK)\ result\ code=3}. No ring.
+  \item
+    \textbf{samsung} (\texttt{com.sec.android.app.clockpackage}, debug-signed): same procedure, armed for 16:19. At 16:19:00.016: the same \texttt{Background\ activity\ launch\ blocked!} for \texttt{callingPackage:\ com.sec.android.app.clockpackage}, \texttt{BAL\_BLOCK}. No ring. The package name alone gives no exemption.
+  \item
+    \texttt{dumpsys\ alarm} for the samsung build listed an \texttt{Alarm\ clock:} entry. The status-bar icon was not checked visually this run.
+  \end{itemize}
+\item
+  \textbf{Status:} RESOLVED by ADR-021 (the user chose the receiver + foreground service route on 2026-12-04). Originally: hard stop, waiting for the user\textquotesingle s decision, per ADR-005 step 3. The \texttt{go} the user typed after the hook-driven continuation is not a choice among the options, so none was implemented.
+\end{itemize}
+
+\subsubsection{ADR-016: Schedule details (namespace, DST, due-alarm matching)}\label{adr-016-schedule-details-namespace-dst-due-alarm-matching}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Core lives in \texttt{namespace\ sc}, not \texttt{clock}: \texttt{namespace\ clock} would collide with the C library function \texttt{::clock()} as soon as \texttt{\textless{}ctime\textgreater{}} is included.
+  \item
+    DST spring-forward: a nonexistent wall time fires at local midnight + the elapsed wall minutes, i.e. shifted forward by the gap (02:30 → 03:30, as TESTING.md states). Computed explicitly rather than trusting \texttt{mktime(tm\_isdst=-1)}, whose answer for a nonexistent time differs between libcs (glibc vs bionic).
+  \item
+    DST fall-back: the earlier of the two instants (probing 1 h and 30 min back).
+  \item
+    \texttt{dueAlarms(fireMs)}: of the enabled alarms whose fire time is within ±60 s of \texttt{fireMs}, only those at the instant \textbf{closest} to \texttt{fireMs} are due.
+  \item
+    A snooze wins a tie with an alarm at the same instant; a snooze at or before now is ignored.
+  \end{itemize}
+\item
+  \emph{Why:} a plain ±60 s window would sweep a 07:01 alarm into a 07:00 ring (and mark it handled). The OS delivers the fire at the exact trigger time, so "closest" always picks the intended minute.
+\item
+  \emph{Consequences:} covered by \texttt{tests/schedule\_test.cc} under UTC and America/New\_York.
+\end{itemize}
+
+\subsubsection{ADR-017: Snoozing a grouped ring finishes the other alarms of the group}\label{adr-017-snoozing-a-grouped-ring-finishes-the-other-alarms-of-the-group}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:} when a ring with several alarms (same minute) is snoozed, \texttt{Snooze} records \texttt{ids{[}0{]}} as specified, and \texttt{afterRing} is applied \textbf{now} to the other ids.
+\item
+  \emph{Why:} the snooze records a single id. When it fires, \texttt{dueAlarms} at the snooze time finds nothing else, so the other one-shot alarms would never be disabled and would ring again the next day.
+\item
+  \emph{Consequences:} repeating alarms are unaffected (afterRing leaves them alone); a dismissed snooze disables \texttt{ids{[}0{]}} if it is one-shot, as before.
+\end{itemize}
+
+\subsubsection{ADR-018: Back key routed through an app-side input hook}\label{adr-018-back-key-routed-through-an-app-side-input-hook}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{platform/android/back\_key.cc} wraps \texttt{android\_app::onInputEvent} (installed by AndroidHost\textquotesingle s constructor) and claims \texttt{AKEYCODE\_BACK} when the screen is not Main, calling \texttt{ClockView::onNavBack} on key-up. Every other event goes to AndroidHost\textquotesingle s handler unchanged.
+  \item
+    The manifest sets \texttt{android:enableOnBackInvokedCallback="false"} on the application.
+  \end{itemize}
+\item
+  \emph{Why:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    At the pinned commit, \texttt{AndroidHost} handles only motion events and never calls \texttt{AppView::onNavBack} on Android, so Back on the Ring screen would background or finish the activity mid-ring, and Back on Edit would not mean Cancel (UI.md).
+  \item
+    With targetSdk 36, predictive back is the default and \texttt{KEYCODE\_BACK} is not dispatched to the window at all; opting out restores the key event so the hook can see it. (Inferred from the Android 16 behaviour-change notes, not yet verified on a device.)
+  \item
+    Framework submodules may not be edited (CLAUDE.md rule 5).
+  \end{itemize}
+\item
+  \emph{Consequences:} Backlog: forward Back to \texttt{onNavBack} in app\_shell\textquotesingle s AndroidHost, then delete \texttt{back\_key.*} and the manifest attribute. On Main, Back keeps the OS default.
+\end{itemize}
+
+\subsubsection{ADR-019: Browser "Select" writes the Edit draft; Save persists it}\label{adr-019-browser-select-writes-the-edit-draft-save-persists-it}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Select in the browser stores the absolute path in the Edit screen\textquotesingle s draft alarm and returns to Edit. The alarm (and \texttt{alarms.txt}) is written when the user taps Save, like every other field.
+  \item
+    "Built-in tone" (the first row) clears the draft\textquotesingle s sound the same way.
+  \item
+    The browser is a sub-screen of Edit: Back walks Up and, at the storage root, returns to Edit (UI.md).
+  \item
+    The external storage root comes from app\_shell\textquotesingle s \texttt{activity::external\_storage\_root()}, through \texttt{platform/android/storage.*} so gui never sees \texttt{android\_app*}.
+  \end{itemize}
+\item
+  \emph{Why:} ROADMAP M2.4 says Select "stores the absolute path in \texttt{Alarm::sound} and saves". Writing the stored alarm immediately would make Edit\textquotesingle s Cancel only half cancel (the sound would stick, the time would not), and a new alarm has nothing stored to write yet. One rule, Save persists, covers both.
+\item
+  \emph{Consequences:} a sound picked and then cancelled out of Edit is discarded, like any other unsaved edit.
+\end{itemize}
+
+\subsubsection{\texorpdfstring{ADR-020: Two product flavors: \texttt{generic} and \texttt{samsung} (Samsung Clock package takeover)}{ADR-020: Two product flavors: generic and samsung (Samsung Clock package takeover)}}\label{adr-020-two-product-flavors-generic-and-samsung-samsung-clock-package-takeover}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Gradle flavor dimension \texttt{distro}: \texttt{generic} has applicationId \texttt{io.nava.simpleclock}; \texttt{samsung} has \texttt{com.sec.android.app.clockpackage}.
+  \item
+    Only the applicationId differs. Namespace, \texttt{MainActivity} class, manifest, native code and the \texttt{io.nava.simpleclock.FIRE} action string are shared; the package name is read from the Context at run time.
+  \item
+    Build with \texttt{assembleGenericDebug} / \texttt{assembleSamsungDebug}. Outputs: \texttt{app/build/outputs/apk/\textless{}flavor\textgreater{}/debug/app-\textless{}flavor\textgreater{}-\textless{}abi\textgreater{}-debug.apk}.
+  \end{itemize}
+\item
+  \emph{Why:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Source: \texttt{clockSamsungReversed/analysis/DEVICE\_HANDOFF.md} (static analysis plus a test on an SM-S918B, as that document reports it, not re-verified here). One UI\textquotesingle s SystemUI shows the status-bar alarm icon only when the \texttt{AlarmClockInfo.showIntent} creator package is \texttt{com.sec.android.app.clockpackage} or \texttt{com.google.android.deskclock}. Under any other package the alarm works but the icon is hidden.
+  \item
+    The same document reports the live launcher icon cannot work: One UI also requires a platform signature. So the samsung flavor adds no \texttt{LiveIconSupport} meta-data or \texttt{LiveIconLoader}.
+  \end{itemize}
+\item
+  \emph{Consequences:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    The samsung flavor cannot coexist with Samsung Clock, and Android refuses to install it over one signed differently. Use it only on a device where Samsung Clock was uninstalled (\texttt{adb\ uninstall\ com.sec.android.app.clockpackage}, which restores nothing).
+  \item
+    Samsung Clock also answers system intents (\texttt{SET\_ALARM}, \texttt{SHOW\_ALARMS}, Bixby). The samsung flavor does not: see the Backlog line.
+  \item
+    Not yet verified on a device: the build only. ADR-015 (background launch blocked) is independent of the flavor and still stands.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{ADR-021: Ring from a receiver + foreground service (supersedes ADR-002/004/005 on components)}\label{adr-021-ring-from-a-receiver--foreground-service-supersedes-adr-002004005-on-components}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision (the user approved it on 2026-12-04, after ADR-015 was confirmed on the S23 Ultra, API 36, and on the API 37 emulator):}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{setAlarmClock} now fires a \textbf{broadcast} to \texttt{AlarmReceiver} (not an activity \texttt{PendingIntent}). The \texttt{showIntent} (status-bar icon) stays an activity intent.
+  \item
+    \texttt{AlarmReceiver} calls \texttt{startForegroundService(AlarmService)}. \texttt{AlarmService} (foreground type \texttt{mediaPlayback}) posts an ongoing \texttt{CATEGORY\_ALARM} notification with a \textbf{full-screen intent} to \texttt{MainActivity} (extra \texttt{clock\_fire}), takes a partial wake lock, and calls C++.
+  \item
+    \textbf{The service starts the sound} (\texttt{Ringer::shared()}, alarm stream), so a ring is never silent even when the full-screen intent only shows as a heads-up (phone unlocked). The activity, when it gets on screen, \textbf{adopts} the ring (\texttt{ring\_service::adopt()}), shows the Ring screen and does the dismiss/snooze bookkeeping, then stops the service through \texttt{IntentBridge::stopAlarmService()}.
+  \item
+    If nobody opens the app, the service\textquotesingle s own 10-minute timeout dismisses the ring (\texttt{afterRing}, clear snooze, save, re-arm) so repeating alarms keep working.
+  \item
+    All logic stays in C++: \texttt{platform/android/ring\_service.cc} (JNI \texttt{nativeFire}/\texttt{nativeTimeout}/\texttt{nativeStop}), \texttt{core/state\_io} (shared alarms.txt/snooze.txt I/O), \texttt{sc::dueForFire} (shared "which alarms ring" rule). The Java classes only own Android lifecycle.
+  \item
+    New permissions: \texttt{FOREGROUND\_SERVICE}, \texttt{FOREGROUND\_SERVICE\_MEDIA\_PLAYBACK}, \texttt{USE\_FULL\_SCREEN\_INTENT}, \texttt{POST\_NOTIFICATIONS} (requested once at startup on API 33+; without it the full-screen intent is dropped but the sound still plays), \texttt{WAKE\_LOCK}.
+  \end{itemize}
+\item
+  \emph{Why:} ADR-015. Android refuses to start an activity from the background, even for an alarm clock, on API 36 and 37. A broadcast to a manifest receiver, then a foreground service, is the documented route and what Samsung Clock does (\texttt{clockSamsungReversed/analysis/REPORT.md} TL;DR 3).
+\item
+  \emph{Consequences:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Still ONE activity. \texttt{CLAUDE.md} rule 3 and the hard-stop list are updated: a receiver and one service are now allowed; a second activity, or any other service/receiver, is still a hard stop.
+  \item
+    \texttt{MainActivity.java} is unchanged.
+  \item
+    Verified on the API 37 emulator (app backgrounded + screen off, and \texttt{am\ kill} + screen off): rings, notification and service gone after Dismiss/Snooze. The physical phone was offline for this run: see TESTING.md.
+  \item
+    Not done: Dismiss/Snooze buttons on the notification itself; a reboot receiver (still Backlog).
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{ADR-022: Speak the time (details in docs/SPEAK\_TIME.tex)}\label{adr-022-speak-the-time-details-in-docsspeak_timetex}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Every quarter hour, inside a user window (default 07:00-22:00, may wrap midnight), say the time (24 h, local zone) with the user\textquotesingle s recorded clips \texttt{h00..h23} + \texttt{m00/m15/m30/m45}, only while the screen is off, no alarm rings and no call is active.
+  \item
+    Plays on the alarm stream through \texttt{AlarmSink} (media volume irrelevant; shares the alarm slider); the app never changes system volume.
+  \item
+    A second OS alarm (\texttt{setExactAndAllowWhileIdle}) sends action \texttt{SPEAK} to the existing \texttt{AlarmReceiver}; C++ (\texttt{nativeSpeakSlot}, core \texttt{shouldSpeak}) decides; \texttt{AlarmService} stays up as a foreground service with a low-importance notification while the mode is on.
+  \item
+    A missing clip means silence (never half a sentence); the main screen shows the count.
+  \end{itemize}
+\item
+  \emph{Why:} the user wants to hear the time without looking at the phone; the window avoids night announcements; the notification is the supported way to survive background limits.
+\item
+  \emph{Consequences:} no new component (ADR-021 pair only). New permission \texttt{REQUEST\_IGNORE\_BATTERY\_OPTIMIZATIONS} (sideload only). No reboot receiver. Rule 4 (never ring silently) covers alarms only, not announcements. Device behaviour of the long-lived service is unverified (TESTING.md).
+\end{itemize}
+
+\subsubsection{ADR-023: Spanish template with bundled clips (supersedes the clip set of ADR-022)}\label{adr-023-spanish-template-with-bundled-clips-supersedes-the-clip-set-of-adr-022}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Decision:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    The announcement is one fixed Spanish template with no special cases: "Son las" + hour + "horas" + "y" + minute phrase + "minutos". 01:xx is therefore "son las una horas ...", on purpose.
+  \item
+    Minute phrases: :00 \texttt{h00}, :15 \texttt{h15}, :30 \texttt{treinta}, :45 \texttt{cuarenta\ y\ h05} (the hour clips double as cero, quince, cinco).
+  \item
+    30 clips: \texttt{son\_las}, \texttt{h00..h23}, \texttt{horas}, \texttt{y}, \texttt{minutos}, \texttt{treinta}, \texttt{cuarenta} (\texttt{sc::allClipNames()}). The \texttt{mMM} clips of ADR-022 are no longer used.
+  \item
+    The clips ship inside the APK (\texttt{assets/voice/*.flac}). The activity unpacks them to \texttt{\textless{}stateDir\textgreater{}/voice\_bundled/} (\texttt{prepareBundledClips}), because the receiver/service have no AssetManager and \texttt{FileSource} opens paths only. A clip in the user\textquotesingle s voice folder overrides the bundled one, so the user-clip capability stays.
+  \item
+    The gap between clips drops from 120 ms to 60 ms (inferred: number phrases sound choppy with a long gap; to be checked by ear).
+  \item
+    A clip with no file plays 400 ms of silence instead of aborting the announcement (the artist\textquotesingle s recording is incomplete for now). This replaces the "missing clip means silence, never half a sentence" rule of ADR-022. If no clip exists at all, nothing plays.
+  \item
+    Bundled so far (from \texttt{assets/audioRecordings/ninoska}, not tracked): \texttt{h00\ h02\ h04..h23\ treinta\ cuarenta}. Not recorded yet: \texttt{h01\ h03\ son\_las\ horas\ y\ minutos}.
+  \end{itemize}
+\item
+  \emph{Why:} the user supplies the recordings and a non-technical end user must not copy files by hand.
+\item
+  \emph{Consequences:} a build without \texttt{assets/voice/} reports 30 clips missing and stays silent. Unpacking happens when the app opens the Speak screen or applies the settings, so a fresh install needs the app opened once (same limit as the missing boot receiver).
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,312 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Build}\label{build}
+
+\begin{quote}
+\textbf{Framework migration 2026-12-19 (supersedes the older text below where they differ).}
+\texttt{vulkan\_font\_engine} is its own submodule \texttt{framework/vulkan\_font\_engine}, passed to CMake as
+\texttt{FONT\_ENGINE\_DIR} (android/CMakeLists.txt). Link \texttt{vk\_canvas\_engine} + \texttt{vk\_canvas\_text}
+(\texttt{vk\_canvas\_core} is a deprecated alias). Text is \texttt{textOf(canvas)} (\texttt{text\_compat.hh}); there is no
+\texttt{uiFont\_}/\texttt{Font} and the \texttt{Canvas} constructor has no font argument. \texttt{uploadTextAtlas} is
+\texttt{vce::uploadTextAtlas(renderer,\ font)} and \texttt{draw()} bakes missing sizes itself; the host only
+re-arms one frame when \texttt{renderer\_-\textgreater{}takeTextAtlasBaked()}. The canvas shaders all come from
+\texttt{vk\_canvas/shaders\_src}; the font engine supplies only \texttt{text\_*} and \texttt{glyph\_*}. The full manual is
+\texttt{docs/manual/main.tex}.
+\end{quote}
+
+\subsection{Toolchain (already installed on this machine)}\label{toolchain-already-installed-on-this-machine}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Tool & Version / path \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Android SDK & \texttt{\textasciitilde{}/Android/Sdk} (platforms android-36, 37; build-tools 36.0.0, 37.0.0) \\
+NDK & \texttt{29.0.14206865} (\texttt{\textasciitilde{}/Android/Sdk/ndk/29.0.14206865}) \\
+CMake (Gradle\textquotesingle s) & \texttt{3.22.1} (\texttt{\textasciitilde{}/Android/Sdk/cmake/3.22.1}) \\
+AGP / Gradle & \texttt{9.2.0} / \texttt{9.5.0} wrapper, Groovy DSL \\
+slangc & \texttt{/usr/bin/slangc} (found by \texttt{find\_program}) \\
+adb, java & \texttt{/usr/bin/adb}, \texttt{/usr/bin/java} \\
+desktop & cmake + ninja + a C++17 compiler for \texttt{core/} tests \\
+\end{longtable}
+}
+
+\texttt{android/local.properties} (gitignored) contains \texttt{sdk.dir=/home/nerio/Android/Sdk}. Create it
+if Gradle cannot find the SDK.
+
+\subsection{One-time setup}\label{one-time-setup}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{git}\NormalTok{ submodule update }\AttributeTok{{-}{-}init} \AttributeTok{{-}{-}recursive}          \CommentTok{\# vk\_canvas (+vulkan\_font\_engine, freetype), audio\_engine (+libusb, flac), fonts}
+\CommentTok{\# M2 only:}
+\KeywordTok{(}\BuiltInTok{cd}\NormalTok{ framework/audio\_engine }\KeywordTok{\&\&} \ExtensionTok{python3}\NormalTok{ initialize\_files.py}\KeywordTok{)}   \CommentTok{\# fetches mpg123; without it ae\_mp3 silently doesn\textquotesingle{}t exist}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Desktop tests (core only)}\label{desktop-tests-core-only}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cmake} \AttributeTok{{-}S}\NormalTok{ . }\AttributeTok{{-}B}\NormalTok{ build/debug }\AttributeTok{{-}G}\NormalTok{ Ninja }\AttributeTok{{-}DCMAKE\_BUILD\_TYPE}\OperatorTok{=}\NormalTok{Debug}
+\FunctionTok{cmake} \AttributeTok{{-}{-}build}\NormalTok{ build/debug}
+\ExtensionTok{ctest} \AttributeTok{{-}{-}test{-}dir}\NormalTok{ build/debug }\AttributeTok{{-}{-}output{-}on{-}failure}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{APK}\label{apk}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{cd}\NormalTok{ android}
+\FunctionTok{sh}\NormalTok{ gradlew assembleGenericDebug assembleSamsungDebug }\AttributeTok{{-}{-}no{-}daemon}   \CommentTok{\# gradlew has no exec bit in sibling repos: use \textasciigrave{}sh\textasciigrave{}}
+\FunctionTok{ls}\NormalTok{ app/build/outputs/apk/generic/debug/ app/build/outputs/apk/samsung/debug/   }\CommentTok{\# app{-}\textless{}flavor\textgreater{}{-}arm64{-}v8a{-}debug.apk, ...{-}armeabi{-}v7a{-}...}
+\ExtensionTok{adb}\NormalTok{ install }\AttributeTok{{-}r}\NormalTok{ app/build/outputs/apk/generic/debug/app{-}generic{-}arm64{-}v8a{-}debug.apk}
+\ExtensionTok{adb}\NormalTok{ shell am start }\AttributeTok{{-}n}\NormalTok{ io.nava.simpleclock/io.nava.simpleclock.MainActivity}
+\CommentTok{\# samsung flavor: package com.sec.android.app.clockpackage, same activity class}
+\ExtensionTok{adb}\NormalTok{ shell am start }\AttributeTok{{-}n}\NormalTok{ com.sec.android.app.clockpackage/io.nava.simpleclock.MainActivity}
+\ExtensionTok{adb}\NormalTok{ logcat }\AttributeTok{{-}s}\NormalTok{ ClockMain:V AndroidHost:V simple\_clock:V DEBUG:V libc:E}
+\end{Highlighting}
+\end{Shaded}
+
+To pick the right split APK, check the phone\textquotesingle s ABI with \texttt{adb\ shell\ getprop\ ro.product.cpu.abi}.
+
+\subsubsection{Sanity checks}\label{sanity-checks}
+
+A SUCCESSFUL build is not enough. Run these after every build that changes CMake or assets:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\VariableTok{APK}\OperatorTok{=}\NormalTok{app/build/outputs/apk/generic/debug/app{-}generic{-}arm64{-}v8a{-}debug.apk   }\CommentTok{\# repeat with samsung}
+\FunctionTok{unzip} \AttributeTok{{-}l} \VariableTok{$APK} \KeywordTok{|} \FunctionTok{grep} \AttributeTok{{-}c} \StringTok{\textquotesingle{}assets/shaders/.*\textbackslash{}.spv\textquotesingle{}}      \CommentTok{\# 14 (6 font + 2 compute + 6 vk\_canvas; "compute" is the stage argument, not a shader)}
+\FunctionTok{unzip} \AttributeTok{{-}l} \VariableTok{$APK} \KeywordTok{|} \FunctionTok{grep} \AttributeTok{{-}c} \StringTok{\textquotesingle{}assets/fonts/\textquotesingle{}}               \CommentTok{\# 2}
+\FunctionTok{unzip} \AttributeTok{{-}l} \VariableTok{$APK} \KeywordTok{|} \FunctionTok{grep} \StringTok{\textquotesingle{}lib/arm64{-}v8a/libsimple\_clock.so\textquotesingle{}}
+\VariableTok{SO}\OperatorTok{=}\VariableTok{$(}\FunctionTok{find}\NormalTok{ app/build/intermediates }\AttributeTok{{-}path} \StringTok{\textquotesingle{}*arm64{-}v8a*\textquotesingle{}} \AttributeTok{{-}name}\NormalTok{ libsimple\_clock.so }\KeywordTok{|} \FunctionTok{head} \AttributeTok{{-}1}\VariableTok{)}
+\FunctionTok{nm} \AttributeTok{{-}D} \VariableTok{$SO} \KeywordTok{|} \FunctionTok{grep} \AttributeTok{{-}c}\NormalTok{ ANativeActivity\_onCreate          }\CommentTok{\# 1 — otherwise black screen}
+\FunctionTok{nm} \AttributeTok{{-}DC} \VariableTok{$SO} \KeywordTok{|} \FunctionTok{grep} \AttributeTok{{-}c} \StringTok{\textquotesingle{}ClockView::\textquotesingle{}}                    \CommentTok{\# \textgreater{} 0}
+\CommentTok{\# M2:}
+\FunctionTok{nm} \AttributeTok{{-}D} \VariableTok{$SO} \KeywordTok{|} \FunctionTok{grep} \AttributeTok{{-}c} \StringTok{\textquotesingle{}FLAC\_\_stream\_decoder\_new\textbackslash{}|mpg123\_\textquotesingle{}}   \CommentTok{\# \textgreater{} 0 (may be 0 if statically linked w/o export — then check \textasciigrave{}nm {-}C\textasciigrave{} on the unstripped .so in .cxx)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Templates to copy from (read them; do not reference them from the build)}\label{templates-to-copy-from-read-them-do-not-reference-them-from-the-build}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+What & From \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+gradle wrapper, settings.gradle, build.gradle & \texttt{/home/nerio/code/minervarr/VideoPlayer/android/} \\
+app/build.gradle shape (srcDirs, afterEvaluate, splits) & \texttt{/home/nerio/code/minervarr/VideoPlayer/android/app/build.gradle} \\
+android/CMakeLists.txt shape & \texttt{/home/nerio/code/minervarr/VideoPlayer/android/CMakeLists.txt} \\
+main.cc (phase logging) & \texttt{/home/nerio/code/minervarr/VideoPlayer/android/src/main.cc} \\
+ui\_min\_text\_size.gen.h stand-in & \texttt{/home/nerio/code/minervarr/VideoPlayer/android/generated/ui\_min\_text\_size.gen.h} \\
+theme/styles, configChanges & \texttt{/home/nerio/code/minervarr/Matrix\_Player/android/app/src/main/res/values/styles.xml}, its manifest \\
+font allowlist copy & \texttt{/home/nerio/code/minervarr/Matrix\_Player/cmake/MatrixFonts.cmake} \\
+AAudio sink & \texttt{framework/audio\_engine/backends/aaudio/aaudio\_sink.cpp} \\
+\end{longtable}
+}
+
+\textbf{Never copy} Matrix\_Player\textquotesingle s \texttt{signingConfigs} block, which has passwords in plain text.
+
+\subsection{android/CMakeLists.txt (target shape)}\label{androidcmakeliststxt-target-shape}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cmake\_minimum\_required}\NormalTok{(}\OtherTok{VERSION} \DataTypeTok{3.22.1}\NormalTok{)}
+\KeywordTok{project}\NormalTok{(simple\_clock\_android)}
+\KeywordTok{set}\NormalTok{(}\DecValTok{REPO\_ROOT} \DecValTok{$\{CMAKE\_CURRENT\_SOURCE\_DIR\}}\NormalTok{/..)                 }\CommentTok{\# NOT CMAKE\_SOURCE\_DIR (that is android/)}
+\KeywordTok{set}\NormalTok{(NATIVE\_APP\_GLUE }\DecValTok{$\{ANDROID\_NDK\}}\NormalTok{/sources/android/native\_app\_glue)}
+\KeywordTok{set}\NormalTok{(VKC }\DecValTok{$\{REPO\_ROOT\}}\NormalTok{/framework/vk\_canvas)}
+
+\KeywordTok{set}\NormalTok{(AUDIO\_ENGINE\_BUILD\_DECODERS }\OtherTok{OFF} \OtherTok{CACHE} \OtherTok{BOOL} \StringTok{""} \OtherTok{FORCE}\NormalTok{)      }\CommentTok{\# M2: ON}
+\KeywordTok{add\_subdirectory}\NormalTok{(}\DecValTok{$\{REPO\_ROOT\}}\NormalTok{/framework/audio\_engine }\DecValTok{$\{CMAKE\_BINARY\_DIR\}}\NormalTok{/audio\_engine)}
+\KeywordTok{add\_subdirectory}\NormalTok{(}\DecValTok{$\{VKC\}}\NormalTok{/core }\DecValTok{$\{CMAKE\_BINARY\_DIR\}}\NormalTok{/vk\_canvas\_core)}
+
+\KeywordTok{set}\NormalTok{(APP\_SHELL\_APP\_NAME }\StringTok{"simple\_clock"} \OtherTok{CACHE} \OtherTok{STRING} \StringTok{""} \OtherTok{FORCE}\NormalTok{)}
+\KeywordTok{set}\NormalTok{(APP\_SHELL\_NATIVE\_APP\_GLUE\_DIR }\DecValTok{$\{NATIVE\_APP\_GLUE\}} \OtherTok{CACHE} \OtherTok{PATH} \StringTok{""} \OtherTok{FORCE}\NormalTok{)}
+\KeywordTok{add\_subdirectory}\NormalTok{(}\DecValTok{$\{VKC\}}\NormalTok{/app\_shell }\DecValTok{$\{CMAKE\_BINARY\_DIR\}}\NormalTok{/app\_shell)}
+\KeywordTok{target\_include\_directories}\NormalTok{(}\BaseNTok{app\_shell} \OtherTok{PUBLIC} \DecValTok{$\{CMAKE\_CURRENT\_SOURCE\_DIR\}}\NormalTok{/generated)}
+
+\KeywordTok{add\_subdirectory}\NormalTok{(}\DecValTok{$\{REPO\_ROOT\}}\NormalTok{/core }\DecValTok{$\{CMAKE\_BINARY\_DIR\}}\NormalTok{/clock\_core)}
+\CommentTok{\# M2: ARC\_BUILD\_ARCHIVE/NET/TAG OFF, FS ON (CACHE FORCE) + add\_subdirectory($\{REPO\_ROOT\}/framework/archive\_engine/core ...)}
+
+\KeywordTok{find\_program}\NormalTok{(SLANGC slangc }\OtherTok{REQUIRED}\NormalTok{)}
+\KeywordTok{set}\NormalTok{(VCE\_SLANGC }\DecValTok{$\{SLANGC\}} \OtherTok{CACHE} \OtherTok{FILEPATH} \StringTok{""} \OtherTok{FORCE}\NormalTok{)}
+\KeywordTok{set}\NormalTok{(SHADER\_DIR }\DecValTok{$\{CMAKE\_CURRENT\_SOURCE\_DIR\}}\NormalTok{/app/src/main/assets/shaders)}
+\KeywordTok{include}\NormalTok{(}\DecValTok{$\{VKC\}}\NormalTok{/cmake/VceShaders.cmake)}
+\CommentTok{\# three vce\_compile\_slang* calls — see FRAMEWORK.md §vk\_canvas}
+
+\KeywordTok{file}\NormalTok{(}\OtherTok{GLOB}\NormalTok{ GUI\_SRC }\DecValTok{$\{REPO\_ROOT\}}\NormalTok{/gui/src/*.cc }\DecValTok{$\{REPO\_ROOT\}}\NormalTok{/gui/src/screens/*.cc)}
+\KeywordTok{file}\NormalTok{(}\OtherTok{GLOB}\NormalTok{ PLAT\_SRC }\DecValTok{$\{REPO\_ROOT\}}\NormalTok{/platform/android/*.cc)}
+\KeywordTok{add\_library}\NormalTok{(}\BaseNTok{simple\_clock} \OtherTok{SHARED}
+\NormalTok{    src/main.cc }\DecValTok{$\{GUI\_SRC\}} \DecValTok{$\{PLAT\_SRC\}}
+    \DecValTok{$\{VKC\}}\NormalTok{/platform/android/android\_platform.cc}
+    \DecValTok{$\{NATIVE\_APP\_GLUE\}}\NormalTok{/android\_native\_app\_glue.c)}
+\KeywordTok{target\_include\_directories}\NormalTok{(}\BaseNTok{simple\_clock} \OtherTok{PRIVATE}
+    \DecValTok{$\{NATIVE\_APP\_GLUE\}} \DecValTok{$\{VKC\}}\NormalTok{/platform/android }\DecValTok{$\{REPO\_ROOT\}}\NormalTok{/gui/src }\DecValTok{$\{REPO\_ROOT\}}\NormalTok{/platform/android}
+    \DecValTok{$\{REPO\_ROOT\}}\NormalTok{/framework/audio\_engine }\DecValTok{$\{CMAKE\_CURRENT\_SOURCE\_DIR\}}\NormalTok{/generated)}
+\KeywordTok{target\_link\_libraries}\NormalTok{(}\BaseNTok{simple\_clock}
+\NormalTok{    app\_shell app\_shell\_android clock\_core vk\_canvas\_engine vk\_canvas\_text ae\_core   }\CommentTok{\# M2: ae\_flac ae\_mp3 arc\_fs}
+\NormalTok{    aaudio android log)}
+\KeywordTok{add\_dependencies}\NormalTok{(}\BaseNTok{simple\_clock} \BaseNTok{clock\_font\_shaders} \BaseNTok{clock\_font\_compute\_shaders} \BaseNTok{clock\_vk\_canvas\_shaders}\NormalTok{)}
+\KeywordTok{target\_link\_options}\NormalTok{(}\BaseNTok{simple\_clock} \OtherTok{PRIVATE}\NormalTok{ {-}u ANativeActivity\_onCreate)}
+
+\CommentTok{\# fonts: allowlist copy (ADR{-}008)}
+\KeywordTok{set}\NormalTok{(FONT\_DIR }\DecValTok{$\{CMAKE\_CURRENT\_SOURCE\_DIR\}}\NormalTok{/app/src/main/assets/fonts)}
+\ControlFlowTok{foreach}\NormalTok{(f newcomputermodern/NewCM10{-}Regular.otf newcomputermodern/NewCMMono10{-}Regular.otf)}
+    \KeywordTok{get\_filename\_component}\NormalTok{(}\OtherTok{n} \DecValTok{$\{f\}} \OtherTok{NAME}\NormalTok{)}
+    \KeywordTok{add\_custom\_command}\NormalTok{(}\OtherTok{TARGET} \BaseNTok{simple\_clock} \OtherTok{POST\_BUILD}
+        \OtherTok{COMMAND} \DecValTok{$\{CMAKE\_COMMAND\}}\NormalTok{ {-}E make\_directory }\DecValTok{$\{FONT\_DIR\}}
+        \OtherTok{COMMAND} \DecValTok{$\{CMAKE\_COMMAND\}}\NormalTok{ {-}E copy\_if\_different }\DecValTok{$\{REPO\_ROOT\}}\NormalTok{/assets/fonts/}\DecValTok{$\{f\}} \DecValTok{$\{FONT\_DIR\}}\NormalTok{/}\DecValTok{$\{n\}}\NormalTok{)}
+\ControlFlowTok{endforeach}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\texttt{file(GLOB)} is acceptable here because the directories are small and owned by this repo.
+Re-run Gradle after adding a file (CMake reconfigures on a Gradle sync or clean build).
+From the command line \texttt{assembleDebug} does \textbf{not} re-glob: after adding or removing a
+\texttt{.cc}, run \texttt{rm\ -rf\ app/.cxx} first, or the new file is silently left out of the link.
+
+\subsection{Known pitfalls (all hit by sibling projects)}\label{known-pitfalls-all-hit-by-sibling-projects}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Missing shaders or fonts in the APK.} CMake writes them as a side effect, and AGP may merge assets first. The fix is the \texttt{afterEvaluate\ \{\ merge*Assets\ dependsOn\ buildCMake*\ \}} hook in \texttt{app/build.gradle}. The symptom is a black screen with a shader-load error in logcat.
+\item
+  \textbf{\texttt{CMAKE\_SOURCE\_DIR} is \texttt{android/}.} Always anchor paths on \texttt{\$\{CMAKE\_CURRENT\_SOURCE\_DIR\}/..}.
+\item
+  \textbf{\texttt{-u\ ANativeActivity\_onCreate}.} Without it the linker drops the glue entry point. The symptom is a black screen and an immediate exit.
+\item
+  \textbf{\texttt{System.loadLibrary} missing or misnamed.} The symptom is \texttt{UnsatisfiedLinkError:\ nativeOnImeInset} on the first frame.
+\item
+  \textbf{slangc.} \texttt{VceShaders.cmake} defaults to a Windows SDK path. Set \texttt{VCE\_SLANGC} before including it.
+\item
+  \textbf{libc++ strictness.} \texttt{optional::value\_or(\{\})} and \texttt{decltype(x)::value\_type} without \texttt{typename} fail under the NDK even though they compile on the desktop.
+\item
+  \textbf{An \texttt{LLVMgold.so} LTO warning} in red under the NDK is harmless; LTO switches itself off.
+\item
+  \textbf{\texttt{ae\_mp3} silently missing} if \texttt{initialize\_files.py} was not run (M2). Guard it with \texttt{if(NOT\ TARGET\ ae\_mp3)\ message(FATAL\_ERROR\ ...)}.
+\item
+  \textbf{\texttt{ARC\_BUILD\_ARCHIVE} defaults to ON} and downloads libarchive per ABI at configure time. Force it OFF.
+\item
+  \textbf{Activity recreated} (missing a \texttt{configChanges} entry): \texttt{android\_main} returns and the app closes. Keep the full list.
+\item
+  \textbf{Startup diagnosis:} read the \texttt{ClockMain\ phase\ N/5} lines. A missing \texttt{phase\ 3/5} means \texttt{create()} failed, and the line before it says why.
+\end{enumerate}
+
+\end{document}

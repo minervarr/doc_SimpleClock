@@ -1,0 +1,819 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\ifLuaTeX
+  \usepackage{luacolor}
+  \usepackage[soul]{lua-ul}
+\else
+  \usepackage{soul}
+\fi
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Roadmap}\label{roadmap}
+
+Work top-down. Tick a box (\texttt{-\ {[}x{]}}) in the same commit that completes it, and commit at the
+end of every numbered step with \texttt{git\_wrapper\ commit\ "M\textless{}n\textgreater{}.\textless{}step\textgreater{}:\ \textless{}what\textgreater{}"}.
+
+\begin{itemize}
+\tightlist
+\item
+  Every decision referred to as ADR-NNN is in \url{DECISIONS.md}.
+\item
+  Every API named here is in \url{FRAMEWORK.md}.
+\item
+  Every JNI recipe is in \url{ANDROID_ALARMS.md}.
+\item
+  Every screen is in \url{UI.md}.
+\item
+  A step marked \textbf{(device)} needs a phone on \texttt{adb}. If none is attached:
+
+  \begin{enumerate}
+  \def\labelenumi{\arabic{enumi}.}
+  \tightlist
+  \item
+    Do everything else.
+  \item
+    Leave the device boxes unticked.
+  \item
+    List them under "Blocked on device" at the bottom of this file.
+  \end{enumerate}
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{M0: Scaffold (vk\_canvas + app\_shell)}\label{m0-scaffold-vk_canvas--app_shell}
+
+Goal: the APK builds, installs, opens full-screen and dark, and shows the current time
+ticking once a second.
+
+\subsubsection{M0.1 Submodules and repo skeleton}\label{m01-submodules-and-repo-skeleton}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{git\ submodule\ add\ https://github.com/minervarr/Vk\_Canvas\_Lb\_LAW.git\ framework/vk\_canvas}, then check out \texttt{0e2f09d}
+\item[$\boxtimes$]
+  \texttt{git\ submodule\ add\ https://github.com/minervarr/audio\_engine.git\ framework/audio\_engine}, then check out \texttt{9bf388d}. It is added now, so M1 needs no repo surgery.
+\item[$\boxtimes$]
+  \texttt{git\ submodule\ add\ https://github.com/minervarr/assets-fonts\ assets/fonts}, then check out \texttt{0bb1f80} (the commit Matrix\_Player uses)
+\item[$\boxtimes$]
+  \texttt{git\ submodule\ update\ -\/-init\ -\/-recursive}. This pulls \texttt{vulkan\_font\_engine} (FreeType), \texttt{libusb} and \texttt{flac}.
+\item[$\boxtimes$]
+  Check that \texttt{framework/vk\_canvas/app\_shell/host.hh} exists. app\_shell lives \textbf{inside} vk\_canvas.
+\item[$\boxtimes$]
+  Create empty directories with a \texttt{.gitkeep} where a directory would otherwise be empty: \texttt{core/include/clock}, \texttt{core/src}, \texttt{tests}, \texttt{gui/src/screens}, \texttt{platform/android}
+\item[$\boxtimes$]
+  Commit (\texttt{.gitmodules} included)
+\end{itemize}
+
+\subsubsection{M0.2 Desktop CMake (core + tests)}\label{m02-desktop-cmake-core--tests}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  Root \texttt{CMakeLists.txt}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{cmake\_minimum\_required(3.22)}, C++17
+  \item
+    \texttt{add\_subdirectory(core)}
+  \item
+    \texttt{if(CMAKE\_BUILD\_TYPE\ STREQUAL\ Debug)\ enable\_testing();\ add\_subdirectory(tests)\ endif()}
+  \item
+    It must \textbf{not} reference \texttt{framework/}. Desktop builds only core.
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{core/CMakeLists.txt}: STATIC \texttt{clock\_core}, PUBLIC include \texttt{core/include}. No OS libs.
+\item[$\boxtimes$]
+  \texttt{tests/CMakeLists.txt}: a helper \texttt{clock\_test(name)}, which does \texttt{add\_executable} + \texttt{target\_link\_libraries(clock\_core)} + \texttt{add\_test}.
+\item[$\boxtimes$]
+  Placeholder \texttt{core/src/version.cc} and \texttt{tests/smoke\_test.cc} (\texttt{\#undef\ NDEBUG}, \texttt{assert(true)}). \texttt{ctest} passes.
+\end{itemize}
+
+\subsubsection{M0.3 Gradle project (copy the VideoPlayer shape, see BUILD.md §Templates)}\label{m03-gradle-project-copy-the-videoplayer-shape-see-buildmd-templates}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{android/settings.gradle} (\texttt{rootProject.name\ =\ \textquotesingle{}simple\_clock\_android\textquotesingle{}}, \texttt{include(\textquotesingle{}app\textquotesingle{})})
+\item[$\boxtimes$]
+  \texttt{android/build.gradle} (AGP \texttt{9.2.0})
+\item[$\boxtimes$]
+  \texttt{android/gradle/wrapper/*} + \texttt{gradlew} + \texttt{gradlew.bat}, copied from \texttt{/home/nerio/code/minervarr/VideoPlayer/android/}. Gradle \texttt{9.5.0}.
+\item[$\boxtimes$]
+  \texttt{android/app/build.gradle}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    namespace/applicationId \texttt{io.nava.simpleclock}
+  \item
+    compileSdk 36, minSdk 28, targetSdk 36, ndkVersion \texttt{29.0.14206865}
+  \item
+    cmake args \texttt{-DCMAKE\_BUILD\_TYPE=Release}
+  \item
+    \texttt{sourceSets.main.java.srcDirs\ +=\ \textquotesingle{}../../framework/vk\_canvas/app\_shell/platform/android/java\textquotesingle{}}
+  \item
+    ABI splits \texttt{arm64-v8a}, \texttt{armeabi-v7a}, with \texttt{universalApk\ false}
+  \item
+    the \texttt{afterEvaluate} merge-assets hook
+  \item
+    \texttt{externalNativeBuild.cmake.path\ "../CMakeLists.txt"}
+  \item
+    no signingConfig with passwords
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{android/app/src/main/AndroidManifest.xml}, exactly as in ANDROID\_ALARMS.md §Manifest. The M0 version leaves out the alarm permissions; they are added in M1.4.
+\item[$\boxtimes$]
+  \texttt{android/app/src/main/res/values/styles.xml}: \texttt{ClockTheme}, parent \texttt{@android:style/Theme.Material.NoActionBar.Fullscreen}, with windowBackground/statusBar/navigationBar set to \texttt{@color/clock\_bg}. \texttt{res/values/colors.xml} sets \texttt{clock\_bg} to \texttt{\#FF0A0A0A}.
+\item[$\boxtimes$]
+  \texttt{android/app/src/main/java/io/nava/simpleclock/MainActivity.java}, exactly as in ANDROID\_ALARMS.md §MainActivity
+\end{itemize}
+
+\subsubsection{M0.4 Native entry and CMake}\label{m04-native-entry-and-cmake}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{android/CMakeLists.txt} (see BUILD.md §android/CMakeLists.txt):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{REPO\_ROOT}, \texttt{NATIVE\_APP\_GLUE}
+  \item
+    \texttt{set(AUDIO\_ENGINE\_BUILD\_DECODERS\ OFF\ CACHE\ BOOL\ ""\ FORCE)} before \texttt{add\_subdirectory(framework/audio\_engine)}. M2 turns it on.
+  \item
+    \texttt{add\_subdirectory(framework/vk\_canvas/core)}
+  \item
+    app\_shell with \texttt{APP\_SHELL\_APP\_NAME\ simple\_clock} and \texttt{APP\_SHELL\_NATIVE\_APP\_GLUE\_DIR}, then \texttt{target\_include\_directories(app\_shell\ PUBLIC\ \$\{CMAKE\_CURRENT\_SOURCE\_DIR\}/generated)} right after its \texttt{add\_subdirectory} (app\_shell\textquotesingle s \texttt{ui\_metrics.cc} includes \texttt{ui\_min\_text\_size.gen.h})
+  \item
+    \texttt{add\_subdirectory(../core)}
+  \item
+    \texttt{find\_program(SLANGC\ slangc\ REQUIRED)}, then \texttt{set(VCE\_SLANGC\ \$\{SLANGC\}\ CACHE\ FILEPATH\ ""\ FORCE)} before \texttt{include(VceShaders.cmake)} (otherwise it defaults to a Windows SDK path)
+  \item
+    the three \texttt{vce\_compile\_slang*} calls
+  \item
+    the \texttt{simple\_clock} SHARED library:
+
+    \begin{itemize}
+    \tightlist
+    \item
+      sources: \texttt{src/main.cc}, \texttt{gui/src/*.cc}, \texttt{platform/android/*.cc}, \texttt{android\_platform.cc}, \texttt{android\_native\_app\_glue.c}
+    \item
+      links: \texttt{app\_shell\ app\_shell\_android\ clock\_core\ vk\_canvas\_engine\ vk\_canvas\_text\ ae\_core\ android\ log\ aaudio}
+    \item
+      \texttt{add\_dependencies} on the shader targets
+    \item
+      \texttt{-u\ ANativeActivity\_onCreate}
+    \end{itemize}
+  \item
+    POST\_BUILD copy of the 2 font faces into \texttt{app/src/main/assets/fonts/}
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{android/generated/ui\_min\_text\_size.gen.h} with \texttt{constexpr\ float\ kMinReadableTextSizePx\ =\ 18.0f;} and a comment explaining it is a stand-in. Copy the shape from \texttt{VideoPlayer/android/generated/}.
+\item[$\boxtimes$]
+  \texttt{android/src/main.cc}: \texttt{android\_main}, the 5-phase logging, \texttt{ClockView\ win;\ win.create(std::make\_unique\textless{}AndroidHost\textgreater{}(state,\ "clock\_fire",\ "",\ false));\ win.run();\ win.shutdown();}, try/catch. Log tag \texttt{ClockMain}.
+\end{itemize}
+
+\subsubsection{M0.5 ClockView skeleton}\label{m05-clockview-skeleton}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{gui/src/clock\_view.\{hh,cc\}}: \texttt{class\ ClockView\ :\ public\ AppView}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{create(std::unique\_ptr\textless{}Host\textgreater{})}, \texttt{run()}, \texttt{shutdown()}
+  \item
+    The frame loop is the app\_shell pattern (\texttt{host\_-\textgreater{}pump(dirty\_)} → draw when dirty).
+  \item
+    Renderer creation, font load, \texttt{initMsdf} and the surface lost/recreated handling follow \texttt{Matrix\_Player/gui/src/player\_view.cc} (≈L282, ≈L920, ≈L11865--11970). The pattern is summarised in FRAMEWORK.md §Renderer lifecycle.
+  \item
+    \texttt{startTimer(kTickTimer,\ 1000)} in \texttt{onHostReady} and \texttt{onAppForegrounded}; \texttt{stopTimer} in \texttt{onAppBackgrounded}. \texttt{onTimer} sets \texttt{dirty\_}.
+  \item
+    Draw: \texttt{clear(bg)}, then \texttt{HH:MM} large and centred, with \texttt{:ss} smaller, and the date under it (\texttt{localtime\_r}).
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{sh\ gradlew\ assembleDebug\ -\/-no-daemon} succeeds. Run the APK sanity checks in BUILD.md §Sanity checks.
+\item[$\boxtimes$]
+  \textbf{(device)} Install it, open it: a dark full-screen clock ticks. Rotate, lock and unlock: no crash, no black screen (check logcat). \emph{(verified 2026-12-04 on the API 37 emulator only, not a physical phone)}
+\end{itemize}
+
+\textbf{M0 Definition of Done:} the desktop \texttt{ctest} passes, the APK builds and passes its sanity
+checks, and the device shows a ticking clock and survives a background/foreground cycle.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{M1: Basic (vk\_canvas + app\_shell + audio\_engine)}\label{m1-basic-vk_canvas--app_shell--audio_engine}
+
+Goal: create, edit, delete and toggle alarms (time plus repeat weekdays). They ring at the
+right time through the \textbf{alarm} audio stream with a generated tone, even when the app has
+been killed or the screen is locked. The ring screen offers Snooze (5 min) and Dismiss, and
+ringing stops by itself after 10 min.
+
+\subsubsection{M1.1 Core model + schedule (desktop TDD)}\label{m11-core-model--schedule-desktop-tdd}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{core/include/clock/alarm.hh}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{struct\ Alarm\ \{\ int\ id;\ int\ hour;\ int\ minute;\ uint8\_t\ days;\ bool\ enabled;\ std::string\ sound;\ std::string\ label;\ \}}
+
+    \begin{itemize}
+    \tightlist
+    \item
+      \texttt{days} bit 0 = Monday \ldots{} bit 6 = Sunday. \texttt{0} means "once".
+    \item
+      \texttt{sound} is empty for the built-in tone (M2 fills it).
+    \end{itemize}
+  \item
+    \texttt{struct\ AlarmList\ \{\ std::vector\textless{}Alarm\textgreater{}\ items;\ int\ nextId;\ \}} with \texttt{add}, \texttt{update}, \texttt{remove(id)} and \texttt{find(id)}.
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{core/include/clock/schedule.hh}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{struct\ LocalTime\ \{\ int\ year,\ month,\ day,\ hour,\ minute,\ second,\ weekday\ /*0=Mon*/;\ \}}
+  \item
+    \texttt{struct\ TimeConv\ \{\ std::function\textless{}int64\_t(const\ LocalTime\&)\textgreater{}\ toEpochMs;\ std::function\textless{}LocalTime(int64\_t)\textgreater{}\ toLocal;\ \}}, injected, see ADR-010
+  \item
+    \texttt{int64\_t\ nextFireMs(const\ Alarm\&,\ int64\_t\ nowMs,\ const\ TimeConv\&)}. It returns -1 if the alarm is disabled. It is strictly after \texttt{now}. A one-shot alarm whose time has passed today fires tomorrow.
+  \item
+    \texttt{struct\ NextFire\ \{\ int64\_t\ atMs;\ std::vector\textless{}int\textgreater{}\ alarmIds;\ bool\ isSnooze;\ \}} and \texttt{NextFire\ nextFire(const\ AlarmList\&,\ const\ Snooze\&,\ int64\_t\ nowMs,\ const\ TimeConv\&)}. The earliest fire wins, and alarms with the same minute are grouped.
+  \item
+    \texttt{struct\ Snooze\ \{\ int\ alarmId\ =\ -1;\ int64\_t\ untilMs\ =\ -1;\ \}}
+  \item
+    \texttt{std::vector\textless{}int\textgreater{}\ dueAlarms(const\ AlarmList\&,\ int64\_t\ fireMs,\ const\ TimeConv\&)}: the alarms whose fire time for that minute equals \texttt{fireMs} (±60 s tolerance).
+  \item
+    \texttt{void\ afterRing(AlarmList\&,\ const\ std::vector\textless{}int\textgreater{}\&\ ids)}: one-shot alarms become \texttt{enabled\ =\ false}; repeating alarms are untouched.
+  \item
+    constants \texttt{kSnoozeMs\ =\ 5*60*1000} and \texttt{kRingTimeoutMs\ =\ 10*60*1000}
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{core/src/time\_conv\_posix.cc}: the \texttt{TimeConv} built from \texttt{mktime} (\texttt{tm\_isdst=-1}) and \texttt{localtime\_r}. It works on bionic and on desktop.
+\item[$\boxtimes$]
+  \texttt{tests/schedule\_test.cc}: run under \texttt{TZ=UTC} and \texttt{TZ=America/New\_York}. \texttt{setenv} + \texttt{tzset} happen inside the test. It covers:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    today-later, today-passed → tomorrow
+  \item
+    weekday mask skipping to the next selected day, and the wrap over Sunday→Monday
+  \item
+    disabled → -1
+  \item
+    snooze earlier than any alarm wins
+  \item
+    two alarms at the same minute are grouped
+  \item
+    DST spring-forward 02:30 (it must fire at 03:30 or the next valid minute, never be skipped)
+  \item
+    DST fall-back 01:30 (it fires once)
+  \item
+    \texttt{afterRing} disables one-shot alarms only
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{M1.2 Core persistence + tone}\label{m12-core-persistence--tone}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{core/include/clock/alarm\_store.hh}: \texttt{std::string\ serialize(const\ AlarmList\&)} and \texttt{bool\ parse(std::string\_view,\ AlarmList\&\ out)}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    The format is in ARCHITECTURE.md §alarms.txt.
+  \item
+    Unknown version or a malformed line → return false and leave \texttt{out} empty.
+  \item
+    Labels are percent-escaped (space, \texttt{\%}, newline), and so is \texttt{sound}.
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{core/include/clock/tone.hh}: \texttt{void\ renderTone(int16\_t*\ out,\ int\ frames,\ int\ channels,\ int\ sampleRate,\ int64\_t\&\ phaseFrames)}.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    The pattern: 880 Hz, 4 × 100 ms beeps with 100 ms gaps, then 600 ms of silence, repeated.
+  \item
+    Amplitude 0.5 FS, with a 5 ms raised-cosine edge per beep (no clicks).
+  \item
+    Stateless apart from \texttt{phaseFrames}, so the ring thread can call it in any chunk size.
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{tests/alarm\_store\_test.cc}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    round trip with labels containing spaces, \texttt{\%} and UTF-8
+  \item
+    empty list
+  \item
+    corrupt header → false
+  \item
+    truncated line → false
+  \item
+    \texttt{nextId} preserved
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{tests/tone\_test.cc}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    chunked rendering (\texttt{1\ +\ 7\ +\ 4096\ +\ …} frames) is identical to a single render
+  \item
+    peak ≤ 0.5 FS + ε
+  \item
+    the gaps are exactly zero
+  \item
+    pattern length = 1.4 s
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{M1.3 Android platform layer (JNI + audio)}\label{m13-android-platform-layer-jni--audio}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{platform/android/alarm\_sink.\{hh,cc\}}: \texttt{class\ AlarmSink\ :\ public\ ae::AudioSink}.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Copy the shape of \texttt{framework/audio\_engine/backends/aaudio/aaudio\_sink.cpp}, and add \texttt{AAudioStreamBuilder\_setUsage(b,\ AAUDIO\_USAGE\_ALARM)} and \texttt{AAudioStreamBuilder\_setContentType(b,\ AAUDIO\_CONTENT\_TYPE\_SONIFICATION)}.
+  \item
+    PCM\_I16, shared mode, blocking write with a 100 ms timeout.
+  \item
+    Report the \textbf{granted} sample rate through \texttt{activeFormat()}.
+  \item
+    On disconnect (\texttt{AAUDIO\_ERROR\_DISCONNECTED}), reopen once.
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{platform/android/ringer.\{hh,cc\}}: \texttt{class\ Ringer\ \{\ start(const\ std::string\&\ sound);\ stop();\ bool\ ringing()\ const;\ \}}.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    It owns a \texttt{std::thread} that loops \texttt{renderTone} → \texttt{AlarmSink::write} until \texttt{stop()} (an atomic flag + join).
+  \item
+    M1 ignores \texttt{sound}.
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{platform/android/alarm\_scheduler.\{hh,cc\}} (JNI, see ANDROID\_ALARMS.md §Schedule):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{bool\ canScheduleExact()}
+  \item
+    \texttt{void\ openExactAlarmSettings()}
+  \item
+    \texttt{void\ schedule(int64\_t\ atMs)}
+  \item
+    \texttt{void\ cancel()}
+  \item
+    Its header has no JNI types. It is constructed from \texttt{void*\ nativeApp} (\texttt{Host::nativeApp()}, which is the \texttt{android\_app*}), and uses \texttt{vce::platform::jni::env\_for} / \texttt{check\_exc}.
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{platform/android/intent\_bridge.\{hh,cc\}} (JNI, see ANDROID\_ALARMS.md §Intent):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{std::optional\textless{}int64\_t\textgreater{}\ takeFireExtra()}: reads the \texttt{"clock\_fire"} string extra from \texttt{getIntent()}, then removes it so a rotation or resume cannot fire it twice.
+  \item
+    \texttt{void\ moveTaskToBack()}
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{M1.4 Manifest for alarms}\label{m14-manifest-for-alarms}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  Add \texttt{USE\_EXACT\_ALARM} and \texttt{SCHEDULE\_EXACT\_ALARM\ android:maxSdkVersion="32"}
+\item[$\boxtimes$]
+  Activity attributes: \texttt{showWhenLocked="true"}, \texttt{turnScreenOn="true"}, \texttt{launchMode="singleTask"}, full \texttt{configChanges} (ANDROID\_ALARMS.md §Manifest)
+\end{itemize}
+
+\subsubsection{M1.5 App logic in ClockView}\label{m15-app-logic-in-clockview}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  Load \texttt{alarms.txt} from \texttt{internalDataPath} at create.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    The path is \texttt{app\_paths::stateDir()}, which is \texttt{internalDataPath} plus \texttt{/} on Android.
+  \item
+    Save on every change: write \texttt{alarms.txt.tmp}, then \texttt{rename}.
+  \item
+    The pending snooze is persisted to \texttt{snooze.txt} in the same way (one line, \texttt{alarmId\ untilMs}).
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{reschedule()}, called after load, after every edit, after a ring ends, and on \texttt{onAppForegrounded}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    compute \texttt{nextFire}, then \texttt{scheduler.schedule(atMs)}, or \texttt{cancel()} when there is none
+  \item
+    log \texttt{next\ fire\ \textless{}local\ time\textgreater{}\ ids={[}...{]}}
+  \end{itemize}
+\item[$\boxtimes$]
+  Fire handling: one idempotent \texttt{checkFire()} called from \texttt{onHostReady} (cold start), \texttt{onAppForegrounded} and \texttt{onHostFocusGained} (warm, which goes through \texttt{onNewIntent} → \texttt{setIntent}; see ARCHITECTURE.md §Fire, warm):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{takeFireExtra()} → \texttt{dueAlarms} (or the snooze) → enter the Ring screen, \texttt{ringer.start(...)}, \texttt{host-\textgreater{}setKeepAwake(true)}
+  \item
+    Ignore a fire extra older than \texttt{kRingTimeoutMs}. That is a stale intent, so only reschedule.
+  \end{itemize}
+\item[$\boxtimes$]
+  Ring screen actions:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{Dismiss}: \texttt{ringer.stop()}, \texttt{afterRing}, clear the snooze, save, reschedule, \texttt{setKeepAwake(false)}, and \texttt{moveTaskToBack()} if this ring launched the activity.
+  \item
+    \textbf{Snooze}: like Dismiss, but set \texttt{Snooze\{id,\ now\ +\ kSnoozeMs\}} and do not call \texttt{afterRing} yet.
+  \item
+    \textbf{Timeout}: when \texttt{onTimer} sees \texttt{now\ -\ ringStart\ ≥\ kRingTimeoutMs}, act as Dismiss.
+  \end{itemize}
+\item[$\boxtimes$]
+  Exact-alarm permission: if \texttt{!canScheduleExact()} (API 31/32 edge case), show the banner from UI.md. Tapping it calls \texttt{openExactAlarmSettings()}.
+\item[$\boxtimes$]
+  A one-line notice on the main screen: "Open Clock once after a reboot to re-arm alarms" (ADR-005).
+\end{itemize}
+
+\subsubsection{M1.6 Screens (UI.md)}\label{m16-screens-uimd}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{gui/src/widgets.\{hh,cc\}}: \texttt{Button}, \texttt{Toggle}, \texttt{DayChip}, \texttt{Stepper}/drag wheel, each a \texttt{Rect} plus a hit test with sizes from \texttt{computeUiMetrics}.
+\item[$\boxtimes$]
+  Main screen: the clock, the alarm list (scrolls by drag through \texttt{onMouseWheel}), a row toggle, tap a row → Edit, \texttt{+} → Edit(new), the next-alarm line ("in 7 h 12 min").
+\item[$\boxtimes$]
+  Edit screen: hour and minute wheels, 7 day chips, Save, Cancel, Delete (existing alarms only). The back gesture (\texttt{onNavBack}) acts as Cancel.
+\item[$\boxtimes$]
+  Ring screen: big time, label, two huge buttons. Back is ignored while ringing.
+\end{itemize}
+
+\subsubsection{M1.7 Verify}\label{m17-verify}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  Desktop: \texttt{ctest} is all green.
+\item[$\boxtimes$]
+  APK builds, and the sanity checks pass.
+\item[$\square$]
+  \textbf{(device)} The M1 device checklist in TESTING.md passes. Record the device model and Android version in TESTING.md §Results.
+\item[$\boxtimes$]
+  Update the M1 status in README.md and set \texttt{"milestone":\ "M1"} in manifest.json.
+\end{itemize}
+
+\textbf{M1 Definition of Done:} all M1 boxes ticked, the unit tests pass, and the device
+checklist passes: the alarm fires while the app is foreground, backgrounded, swiped away
+or killed (\texttt{am\ kill}), and with the screen locked; snooze, repeat days and timeout work;
+the alarm stream volume controls loudness. If the launch-from-alarm check fails on a modern
+Android, that is the ADR-005 hard stop: record it and report.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{M2: Complete (+ archive\_engine)}\label{m2-complete--archive_engine}
+
+Goal: each alarm can use a local music file (FLAC or MP3), chosen with an in-app file
+browser, instead of the built-in tone. The tone stays the default and the fallback.
+
+\subsubsection{M2.1 Libraries}\label{m21-libraries}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{git\ submodule\ add\ https://github.com/minervarr/archive\_engine\ framework/archive\_engine}, then check out \texttt{c2c9fcd}, then \texttt{git\ submodule\ update\ -\/-init\ -\/-recursive}
+\item[$\boxtimes$]
+  \texttt{cd\ framework/audio\_engine\ \&\&\ python3\ initialize\_files.py}. This downloads mpg123. If it touches tracked files inside the submodule, do not commit them there; the step is a build prerequisite, documented in BUILD.md.
+\item[$\boxtimes$]
+  \texttt{android/CMakeLists.txt}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{AUDIO\_ENGINE\_BUILD\_DECODERS\ ON}
+  \item
+    \texttt{ARC\_BUILD\_ARCHIVE\ OFF}, \texttt{ARC\_BUILD\_NET\ OFF}, \texttt{ARC\_BUILD\_TAG\ OFF}, \texttt{ARC\_BUILD\_FS\ ON} (cache FORCE) before \texttt{add\_subdirectory(framework/archive\_engine/core)}
+  \item
+    link \texttt{ae\_flac\ ae\_mp3\ arc\_fs}
+  \item
+    Check: \texttt{ae\_mp3} really exists; fail the configure with \texttt{if(NOT\ TARGET\ ae\_mp3)\ message(FATAL\_ERROR\ ...)}.
+  \end{itemize}
+\item[$\boxtimes$]
+  Manifest: add \texttt{MANAGE\_EXTERNAL\_STORAGE} (\texttt{tools:ignore="ScopedStorage"})
+\end{itemize}
+
+\subsubsection{M2.2 Core additions (desktop TDD)}\label{m22-core-additions-desktop-tdd}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{core/include/clock/file\_filter.hh}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{bool\ isAudioFile(std::string\_view\ name)} (\texttt{.flac}/\texttt{.mp3}, case-insensitive)
+  \item
+    \texttt{struct\ DirItem\ \{\ std::string\ name;\ bool\ isDir;\ \}}
+  \item
+    \texttt{std::vector\textless{}DirItem\textgreater{}\ filterAndSort(std::vector\textless{}DirItem\textgreater{})}: directories first, then files, each sorted case-insensitively; hidden entries (leading \texttt{.}) removed; non-audio files removed
+  \item
+    \texttt{std::string\ parentWithin(std::string\ path,\ std::string\ root)}: never goes above \texttt{root}
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{core/include/clock/resample.hh}: a linear interpolating resampler for interleaved int16 audio, with state carried across chunks, \texttt{LinearResampler(int\ inRate,\ int\ outRate,\ int\ channels)} and \texttt{process(...)}.
+\item[$\boxtimes$]
+  \texttt{tests/file\_filter\_test.cc} and \texttt{tests/resample\_test.cc}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    equal rates pass through unchanged
+  \item
+    44100→48000 frame count within ±1 per chunk boundary
+  \item
+    chunked output equals single-shot output
+  \item
+    no overflow at full scale
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{M2.3 File playback}\label{m23-file-playback}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{platform/android/file\_source.\{hh,cc\}}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{open(path)} → \texttt{::open(O\_RDONLY)} → sniff the magic bytes (\texttt{fLaC} → \texttt{ae::FlacDecoder}; \texttt{ID3} or an MPEG frame sync \texttt{0xFFE} → \texttt{ae::Mp3Decoder})
+  \item
+    \texttt{decoder-\textgreater{}open(fd,\ 0,\ -1)}
+  \item
+    \texttt{read()} converts to int16 interleaved at the decoder\textquotesingle s format; at EOS it calls \texttt{seekMs(0)} to loop
+  \end{itemize}
+\item[$\boxtimes$]
+  \texttt{Ringer::start(sound)}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    When \texttt{sound} is non-empty: try \texttt{FileSource}. Configure \texttt{AlarmSink} at the file\textquotesingle s rate and channels, and if the granted rate differs, insert \texttt{LinearResampler}.
+  \item
+    \textbf{On any failure} (missing file, no permission, decode error, or 3 consecutive read errors mid-ring), log it and switch to the tone \textbf{without stopping the sink}.
+  \end{itemize}
+\item[$\boxtimes$]
+  Preview: \texttt{Ringer} is also used by the browser for a 10-second preview at the same alarm stream.
+\end{itemize}
+
+\subsubsection{M2.4 Storage permission + browser}\label{m24-storage-permission--browser}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  In \texttt{onHostReady}: \texttt{arc::fs::setPlatformDirs(\{internalDataPath,\ ""\})} and \texttt{arc::fs::setAllFilesAccess(has\_all\_files\_access(app))} (\texttt{app} = \texttt{android\_app*} from \texttt{Host::nativeApp()}). The host stays created with \texttt{requestAllFilesAccess=false}.
+\item[$\boxtimes$]
+  Edit screen "Sound" row: shows "Built-in tone" or the file name; tap → Browser.
+\item[$\boxtimes$]
+  Opening the Browser without all-files access shows the explanation from UI.md, with a "Grant access" button that calls \texttt{request\_all\_files\_access(app)}. Re-check on \texttt{onAppForegrounded}.
+\item[$\boxtimes$]
+  Browser screen (UI.md):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    starts at \texttt{activity::external\_storage\_root()\ +\ "/Music"}, or the root if that is missing
+  \item
+    \texttt{arc::fs::listDir} → \texttt{filterAndSort}
+  \item
+    Up stops at the root (\texttt{parentWithin})
+  \item
+    the first row is "Built-in tone"
+  \item
+    tap a file → preview + Select / Cancel bar
+  \item
+    Select stores the absolute path in \texttt{Alarm::sound} and saves
+  \end{itemize}
+\item[$\boxtimes$]
+  Main screen alarm rows show a small note icon or text when a file is set.
+\end{itemize}
+
+\subsubsection{M2.5 Verify}\label{m25-verify}
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  Desktop: \texttt{ctest} is all green.
+\item[$\boxtimes$]
+  The APK builds; \texttt{nm\ -D} shows \texttt{FLAC\_\_stream\_decoder\_new} and \texttt{mpg123\_} symbols linked into \texttt{libsimple\_clock.so} (BUILD.md).
+\item[$\square$]
+  \textbf{(device)} The M2 device checklist in TESTING.md passes.
+\item[$\boxtimes$]
+  Update the M2 status in README.md and set \texttt{"milestone":\ "M2"}, \texttt{"version":\ "1.0.0"} in manifest.json.
+\end{itemize}
+
+\textbf{M2 Definition of Done:} all M2 boxes ticked, the tests pass, and on a device a FLAC and
+an MP3 alarm ring through the alarm stream and loop. A deleted file, a revoked permission or
+a corrupt file each fall back to the tone, and the device checklist passes.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{M3: Ring from the background (ADR-021)}\label{m3-ring-from-the-background-adr-021}
+
+Goal: the alarm rings with the app backgrounded, killed, or the screen off, on API 36/37.
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  \texttt{core}: \texttt{sc::dueForFire}, \texttt{core/state\_io} (+ tests, ctest 7/7)
+\item[$\boxtimes$]
+  \texttt{Ringer::shared()} (thread-safe, fallback callback looked up at use)
+\item[$\boxtimes$]
+  \texttt{AlarmScheduler}: the OS alarm is a broadcast to \texttt{AlarmReceiver}; service-context mode
+\item[$\boxtimes$]
+  \texttt{AlarmReceiver}, \texttt{AlarmService}, manifest + permissions; \texttt{platform/android/ring\_service.\{hh,cc\}}
+\item[$\boxtimes$]
+  \texttt{ClockView}: adopts a service ring, stops the service on Dismiss/Snooze, requests POST\_NOTIFICATIONS
+\item[$\boxtimes$]
+  Emulator (API 37): backgrounded + screen off rings; \texttt{am\ kill} + screen off rings; Dismiss and Snooze clean up
+\item[$\boxtimes$]
+  \textbf{(device)} killed + screen off rings on the SM-S918B (API 36), generic and samsung (2026-12-04)
+\item[$\square$]
+  \textbf{(device)} SM-S918B: Snooze, unlocked in another app, 10-min timeout, audibility by ear, a day left unused (Samsung deep sleep)
+\item[$\boxtimes$]
+  Phone unlocked and in another app: heads-up + sound, tap opens the Ring screen; and the 10-min service timeout re-arms a repeating alarm (emulator, API 37)
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{M4: Speak the time (ADR-022, docs/SPEAK\_TIME.tex)}\label{m4-speak-the-time-adr-022-docsspeak_timetex}
+
+Goal: every quarter hour, inside a user window, the phone says the time with the user\textquotesingle s
+recorded clips, only while the screen is off.
+
+\begin{itemize}
+\tightlist
+\item[$\boxtimes$]
+  M4.1 core: \texttt{clock/speak.hh} (window, next slot, clips, shouldSpeak, speak.txt) + \texttt{tests/speak\_test.cc}
+\item[$\boxtimes$]
+  M4.2 platform: \texttt{Speaker}, speak alarm in \texttt{AlarmScheduler}, SPEAK branch in receiver/service, \texttt{shouldSpeak()} via JNI
+\item[$\boxtimes$]
+  M4.3 GUI: main-screen row, Speak settings screen, battery-optimization button
+\item[$\boxtimes$]
+  M4.4 docs (SPEAK\_TIME.tex, ADR-022, TESTING) and verify
+\item[$\boxtimes$]
+  M4.5 Spanish template (ADR-023): \texttt{clipsFor} rewrite, 30 clips, bundled in the APK and unpacked, tests
+\item[$\square$]
+  M4.5 audio: the 30 \texttt{.flac} files in \texttt{android/app/src/main/assets/voice/} (24 of 30 bundled; missing \texttt{h01\ h03\ son\_las\ horas\ y\ minutos})
+\item[$\square$]
+  \textbf{(device)} screen-off speech, window edges, 1 h locked on the SM-S918B, media volume 0
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Backlog (out of scope: do not start without the user asking)}\label{backlog-out-of-scope-do-not-start-without-the-user-asking}
+
+\begin{itemize}
+\tightlist
+\item
+  A BOOT\_COMPLETED receiver so alarms survive a reboot without opening the app (a second receiver: needs the user\textquotesingle s decision)
+\item
+  Dismiss/Snooze buttons on the ring notification
+\item
+  Vibration while ringing (\texttt{VIBRATE} + Vibrator via JNI)
+\item
+  Gradual volume ramp
+\item
+  12-hour format and locale-aware dates
+\item
+  Upstream to audio\_engine: let \texttt{ae::AAudioSink} accept a usage/content type, then delete \texttt{AlarmSink}
+\item
+  Upstream to app\_shell: \texttt{AppShellActivity.onNewIntent} → \texttt{setIntent}, then drop the override from MainActivity
+\item
+  Samsung flavor: handle \texttt{android.intent.action.SET\_ALARM} / \texttt{SHOW\_ALARMS} on MainActivity (intent filters in a \texttt{src/samsung} manifest overlay) so assistants and other apps use it in place of Samsung Clock (ADR-020)
+\item
+  Landscape layout
+\item
+  Home-screen widget, timer, stopwatch, world clock
+\item
+  Release signing (keystore outside the repo, passwords from \texttt{\textasciitilde{}/.gradle/gradle.properties})
+\item
+  Upstream to app\_shell: AndroidHost forwards \texttt{AKEYCODE\_BACK} to \texttt{AppView::onNavBack}, then delete \texttt{platform/android/back\_key.*} and \texttt{enableOnBackInvokedCallback="false"} (ADR-018)
+\end{itemize}
+
+\subsection{Blocked on device}\label{blocked-on-device}
+
+\begin{itemize}
+\tightlist
+\item
+  2026-12-09 - M4 device checklist in TESTING.md (no phone on adb): nothing of M4 has run on a device or emulator yet, only unit tests and a build.
+\end{itemize}
+
+(Agent: list unticked \textbf{(device)} items here, each with the date, if no phone was available.)
+
+The phone (\texttt{192.168.18.59:43001}, wireless adb) was listed at the start of the run on
+2026-12-04 but became unreachable ("No route to host") before the first install, and
+stayed unreachable at every retry.
+
+\begin{itemize}
+\tightlist
+\item
+  \st{2026-12-04 --- M0.5 \textbf{(device)}} done on the emulator (see TESTING.md Results)
+\item
+  2026-12-04 --- \textbf{HARD STOP (ADR-015):} on an API 37 emulator the alarm fired but Android blocked the activity launch. Waiting for the user\textquotesingle s decision.
+\item
+  2026-12-04 --- M1.7 \textbf{(device)}: the M1 device checklist in TESTING.md, including the ADR-005 launch-from-alarm check
+\item
+  2026-12-04 --- M2.5 \textbf{(device)}: the M2 device checklist in TESTING.md
+\end{itemize}
+
+Also unverified until a device run, because they depend on device behaviour:
+the Back-key route (ADR-018), the warm-fire foreground heuristic in \texttt{checkFire},
+and the on-screen layout of all four screens (nothing has been seen on a screen yet).
+
+\end{document}

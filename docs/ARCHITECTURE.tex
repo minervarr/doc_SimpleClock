@@ -1,0 +1,365 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Architecture}\label{architecture}
+
+\subsection{Layers}\label{layers}
+
+\begin{verbatim}
+┌───────────────────────────── libsimple_clock.so ─────────────────────────────┐
+│ android/src/main.cc        android_main → ClockView.create(AndroidHost) → run │
+│                                                                              │
+│ gui/src/                   ClockView : AppView  (screens, input, drawing)    │
+│   no OS headers ─────────► talks to: Host (app_shell), Renderer/Canvas       │
+│                            (vk_canvas), platform/android/*.hh (plain C++),   │
+│                            core (clock_core)                                 │
+│                                                                              │
+│ platform/android/          AlarmScheduler, IntentBridge  ── JNI ──► Java/OS  │
+│                            AlarmSink (AAudio), Ringer (thread), FileSource   │
+│                                                                              │
+│ core/  (clock_core)        Alarm model, schedule, store, tone, filter,       │
+│                            resampler — pure C++17, desktop-tested            │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ framework: app_shell + app_shell_android, vk_canvas_engine+text, ae_core           │
+│            (M2: ae_flac, ae_mp3, arc_fs)   NDK: android log aaudio vulkan    │
+└──────────────────────────────────────────────────────────────────────────────┘
+Java: io.nava.appshell.AppShellActivity (framework) ◄─ io.nava.simpleclock.MainActivity
+\end{verbatim}
+
+Dependency direction:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{gui} → \texttt{core}, \texttt{platform/android} (interfaces only), and framework.
+\item
+  \texttt{platform/android} → \texttt{core} (tone, resampler) and framework.
+\item
+  \texttt{core} → nothing.
+\end{itemize}
+
+\subsection{Threads}\label{threads}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Thread & Owner & Does \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+glue / app thread & native\_app\_glue & \texttt{android\_main}, \texttt{Host::pump}, all UI, all JNI except the ring thread\textquotesingle s, Renderer \\
+Java UI thread & Android & AppShellActivity callbacks; never calls the app directly \\
+ring thread & \texttt{Ringer} & the tone or file decode → (resampler) → \texttt{AlarmSink::write} (blocking, 100 ms timeout) \\
+AAudio internal & NDK & --- \\
+\end{longtable}
+}
+
+Rules:
+
+\begin{itemize}
+\tightlist
+\item
+  The ring thread touches \textbf{no} UI state and makes no JNI calls.
+\item
+  It reports problems (file failed → fell back to the tone) with \texttt{Host::postAppEvent(kEvRingerFallback,\ …)}. That is the only cross-thread entry into the app.
+\item
+  \texttt{Ringer::stop()} sets an atomic flag and joins the thread. The 100 ms write timeout bounds the join.
+\end{itemize}
+
+\subsection{The frame loop}\label{the-frame-loop}
+
+The app\_shell pattern:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{while} \OperatorTok{(}\VariableTok{running\_}\OperatorTok{)} \OperatorTok{\{}
+    \VariableTok{host\_}\OperatorTok{{-}\textgreater{}}\NormalTok{pump}\OperatorTok{(}\VariableTok{dirty\_}\OperatorTok{);}                 \CommentTok{// blocks when idle (ALooper\_pollOnce({-}1))}
+    \ControlFlowTok{if} \OperatorTok{(}\VariableTok{host\_}\OperatorTok{{-}\textgreater{}}\NormalTok{quitRequested}\OperatorTok{())} \ControlFlowTok{break}\OperatorTok{;}
+    \ControlFlowTok{if} \OperatorTok{(}\VariableTok{dirty\_} \OperatorTok{\&\&} \VariableTok{haveSurface\_}\OperatorTok{)} \OperatorTok{\{}\NormalTok{ draw}\OperatorTok{();} \VariableTok{dirty\_} \OperatorTok{=} \KeywordTok{false}\OperatorTok{;} \OperatorTok{\}}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{onTimer(kTickTimer)} fires every 1 s while foregrounded. It sets \texttt{dirty\_} and checks the ring timeout.
+\item
+  Input callbacks set \texttt{dirty\_}.
+\item
+  Nothing decided before \texttt{pump()} may be trusted after it, because the surface can vanish inside \texttt{pump()}.
+\end{itemize}
+
+\subsection{Alarm lifecycle}\label{alarm-lifecycle}
+
+\subsubsection{Schedule (any change, start, or foreground)}\label{schedule-any-change-start-or-foreground}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{AlarmList} + \texttt{Snooze} → \texttt{core::nextFire(now)} → \texttt{\{atMs,\ ids,\ isSnooze\}}
+\item
+  If \texttt{atMs} is valid, call \texttt{AlarmScheduler::schedule(atMs)}, which replaces the previous one (same requestCode). Otherwise call \texttt{cancel()}.
+\item
+  Log \texttt{next\ fire\ 2026-12-05\ 07:00\ ids={[}3{]}}.
+\end{enumerate}
+
+\subsubsection{Fire, cold (process dead or killed)}\label{fire-cold-process-dead-or-killed}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  AlarmManager sends the activity PendingIntent. The OS starts the process and \texttt{MainActivity}, which \texttt{showWhenLocked} and \texttt{turnScreenOn} put over the lock screen.
+\item
+  \texttt{android\_main} → \texttt{create()} → \texttt{onHostReady()}.
+\item
+  \texttt{IntentBridge::takeFireExtra()} returns T and removes the extra.
+\item
+  If \texttt{now\ -\ T\ \textgreater{}\ kRingTimeoutMs}, the fire is stale: only reschedule. Otherwise:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{ids\ =\ dueAlarms(list,\ T)}, or the snooze\textquotesingle s alarm when T matches \texttt{snooze.untilMs}
+  \item
+    enter Ring(ids), \texttt{Ringer::start(sound\ of\ first\ id)}, \texttt{setKeepAwake(true)}
+  \item
+    note \texttt{launchedByAlarm\_\ =\ true}
+  \end{itemize}
+\item
+  Reschedule immediately, so a later alarm is not lost if this ring is never answered.
+\end{enumerate}
+
+\subsubsection{Fire, warm (activity alive, backgrounded or foreground)}\label{fire-warm-activity-alive-backgrounded-or-foreground}
+
+\texttt{singleTask} → \texttt{onNewIntent} → \texttt{setIntent(intent)} (MainActivity) → the activity resumes →
+\texttt{onAppForegrounded()} → the same steps 3--5. If the app was already in the foreground,
+\texttt{onAppForegrounded} may not fire. To cover that, \texttt{onAppForegrounded} \textbf{and}
+\texttt{onHostFocusGained} both call \texttt{checkFire()}. \texttt{takeFireExtra} removes the extra, so the
+handling is idempotent.
+
+\subsubsection{Dismiss / Snooze / Timeout}\label{dismiss--snooze--timeout}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Dismiss:} \texttt{Ringer::stop} → \texttt{afterRing(ids)} (one-shot alarms disabled) → clear the snooze → save → reschedule → \texttt{setKeepAwake(false)} → back to Main → \texttt{moveTaskToBack()} if \texttt{launchedByAlarm\_}.
+\item
+  \textbf{Snooze:} \texttt{Ringer::stop} → \texttt{snooze\ =\ \{ids{[}0{]},\ now\ +\ kSnoozeMs\}} → save \texttt{snooze.txt} → reschedule → the same exit as Dismiss. \texttt{afterRing} is deferred until the snoozed ring is dismissed.
+\item
+  \textbf{Timeout:} on a tick, \texttt{now\ -\ ringStart\ ≥\ kRingTimeoutMs} → Dismiss.
+\end{itemize}
+
+\subsubsection{Reboot / force-stop}\label{reboot--force-stop}
+
+The OS drops the alarm, and nothing re-arms it until the app is opened (ADR-005). On open,
+the schedule step runs.
+
+\subsection{Files on device}\label{files-on-device}
+
+\texttt{app\_paths::stateDir()} = \texttt{/data/user/0/io.nava.simpleclock/files/}
+
+\subsubsection{alarms.txt}\label{alarmstxt}
+
+\begin{verbatim}
+simpleclock-alarms v1
+next 4
+3 07 00 31 1 - Work%20days
+1 09 30 0 0 /storage/emulated/0/Music/song.flac Weekend%20maybe
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Header line:} exactly \texttt{simpleclock-alarms\ v1}.
+\item
+  \textbf{\texttt{next\ N}:} the next id to assign.
+\item
+  \textbf{Alarm lines:} \texttt{id\ HH\ MM\ daysMask\ enabled\ sound\ label}.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{daysMask} is decimal; bit 0 = Mon \ldots{} bit 6 = Sun; 0 = once.
+  \item
+    \texttt{enabled} is 0 or 1.
+  \item
+    \texttt{sound} is \texttt{-} for the built-in tone, otherwise an absolute path.
+  \item
+    \texttt{label} may be empty.
+  \item
+    \texttt{sound} and \texttt{label} are percent-escaped: \texttt{\%}→\texttt{\%25}, space→\texttt{\%20}, newline→\texttt{\%0A}.
+  \end{itemize}
+\item
+  Any deviation means the parse fails (ADR-009).
+\end{itemize}
+
+\subsubsection{snooze.txt}\label{snoozetxt}
+
+\texttt{alarmId\ untilEpochMs}, or the file is absent.
+
+\subsection{Build targets (android/CMakeLists.txt)}\label{build-targets-androidcmakeliststxt}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Target & From & Linked into \texttt{simple\_clock} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{clock\_core} & \texttt{core/} & yes \\
+\texttt{app\_shell}, \texttt{app\_shell\_android} & \texttt{framework/vk\_canvas/app\_shell} & yes \\
+\texttt{vk\_canvas\_engine} + \texttt{vk\_canvas\_text} & \texttt{framework/vk\_canvas/core} & yes \\
+\texttt{ae\_core} & \texttt{framework/audio\_engine} (header-only) & yes \\
+\texttt{ae\_flac}, \texttt{ae\_mp3} & audio\_engine, M2 (\texttt{AUDIO\_ENGINE\_BUILD\_DECODERS\ ON}) & M2 \\
+\texttt{arc\_fs} & \texttt{framework/archive\_engine/core}, M2 & M2 \\
+shader targets & \texttt{vce\_compile\_slang*} → \texttt{app/src/main/assets/shaders/*.spv} & \texttt{add\_dependencies} \\
+NDK & \texttt{android\ log\ aaudio} (vulkan comes through vk\_canvas) & yes \\
+\end{longtable}
+}
+
+Compiled straight into the \texttt{.so}:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{framework/vk\_canvas/platform/android/android\_platform.cc}
+\item
+  \texttt{\$\{ANDROID\_NDK\}/sources/android/native\_app\_glue/android\_native\_app\_glue.c}
+\end{itemize}
+
+\subsection{JNI surface (all of it)}\label{jni-surface-all-of-it}
+
+C++ → Java (from \texttt{platform/android/}, on the glue thread):
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Call & Where \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{Context.getSystemService("alarm")} → \texttt{AlarmManager} & \texttt{alarm\_scheduler.cc} \\
+\texttt{AlarmManager.setAlarmClock(AlarmClockInfo,\ PendingIntent)}, \texttt{cancel(PendingIntent)}, \texttt{canScheduleExactAlarms()} (API 31+) & \texttt{alarm\_scheduler.cc} \\
+\texttt{PendingIntent.getActivity(Context,\ int,\ Intent,\ int)} & \texttt{alarm\_scheduler.cc} \\
+\texttt{new\ Intent(Context,\ Class)}, \texttt{putExtra(String,String)}, \texttt{addFlags}, \texttt{setAction} & \texttt{alarm\_scheduler.cc} \\
+\texttt{Activity.startActivity(Intent(Settings.ACTION\_REQUEST\_SCHEDULE\_EXACT\_ALARM,\ package:…))} & \texttt{alarm\_scheduler.cc} \\
+\texttt{Activity.getIntent()}, \texttt{Intent.getStringExtra}, \texttt{Intent.removeExtra} & \texttt{intent\_bridge.cc} \\
+\texttt{Activity.moveTaskToBack(true)} & \texttt{intent\_bridge.cc} \\
+(app\_shell) \texttt{setKeepScreenOn}, \texttt{externalStorageRoot}, the storage permission & via \texttt{Host} / \texttt{activity::} / \texttt{storage\_permission.hh} \\
+\end{longtable}
+}
+
+Java → C++: none of our own. AppShellActivity\textquotesingle s own IME callbacks are app\_shell\textquotesingle s business.
+
+\end{document}
